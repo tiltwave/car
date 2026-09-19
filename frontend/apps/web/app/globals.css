@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Semantic utilities resolve against the selected shared theme at runtime. */
+@theme inline {
+  --color-canvas: var(--ui-canvas);
+  --color-band: var(--ui-band);
+  --color-card: var(--ui-card);
+  --color-elevated: var(--ui-elevated);
+  --color-primary: var(--ui-primary);
+  --color-on-primary: var(--ui-on-primary);
+  --color-link: var(--ui-link);
+  --color-ink: var(--ui-text);
+  --color-muted: var(--ui-muted);
+  --color-border: var(--ui-border);
+  --color-accent: var(--ui-accent);
+  --color-on-accent: var(--ui-on-accent);
+  --color-inverse: var(--ui-inverse);
+  --color-on-inverse: var(--ui-on-inverse);
+  --color-success: var(--ui-success);
+  --color-success-surface: var(--ui-success-surface);
+  --color-error: var(--ui-error);
+  --color-error-surface: var(--ui-error-surface);
+  --radius-card: var(--ui-radius-card);
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; }
+  body {
+    background: var(--ui-canvas);
+    color: var(--ui-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; }
+  button:not(:disabled), label:has(input[type="radio"]) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 4px; }
+  ::selection { background: var(--ui-elevated); color: var(--ui-text); }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 20px;
+    border-radius: var(--ui-radius-button);
+    border: 1px solid transparent;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .button-primary { background: var(--ui-primary); color: var(--ui-on-primary); }
+  .button-primary:hover:not(:disabled) { background: var(--ui-primary-hover); }
+  .button-secondary { border-color: var(--ui-link); color: var(--ui-link); }
+  .button-secondary:hover:not(:disabled), .button-quiet:hover:not(:disabled) {
+    background: var(--ui-elevated);
+  }
+  .button-quiet { color: var(--ui-link); }
+  .button:disabled { background: var(--ui-elevated); color: var(--ui-muted); cursor: not-allowed; }
+  .text-field {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--ui-control-border);
+    border-radius: var(--ui-radius-input);
+    background: var(--ui-canvas);
+    color: var(--ui-text);
+  }
+  .text-field::placeholder { color: var(--ui-muted); opacity: 1; }
+  .text-field[aria-invalid="true"] { border-color: var(--ui-error); }
+  .theme-option { border: 2px solid var(--ui-border); }
+  .theme-option:has(input:checked) { border-color: var(--ui-primary); }
+  .theme-option:has(input:focus-visible) { outline: 3px solid var(--ui-focus); outline-offset: 4px; }
+  .theme-radio { width: 20px; height: 20px; accent-color: var(--ui-primary); }
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 20;
+    padding: 12px 20px;
+    background: var(--ui-canvas);
+    color: var(--ui-link);
+  }
+  .skip-link:focus { top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

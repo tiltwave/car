@@ -1,0 +1,142 @@
+name: carsharing
+
+x-backend-environment: &backend-environment
+  POSTGRES_DB: ${POSTGRES_DB:-carsharing}
+  POSTGRES_USER: ${POSTGRES_USER:-carsharing}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-secret-change-me}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
+
+x-backend-build: &backend-build
+  context: ./backend
+  target: development
+
+services:
+  seaweedfs:
+    # Official multi-platform release; local development only (production uses R2).
+    image: ghcr.io/chrislusf/seaweedfs:4.47@sha256:ce9e796f1fe6f06968f4c04bdaf8f678dad9c8acdfef3d244133d71bfa6bf882
+    command:
+      - mini
+      - -dir=/data
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -master.telemetry=false
+      - -admin.ui=false
+      - -webdav=false
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -s3.allowDeleteBucketNotEmpty=false
+      - -s3.autoCreateBucket=false
+    environment:
+      AWS_ACCESS_KEY_ID: ${LOCAL_S3_ACCESS_KEY_ID:-carsharing-local}
+      AWS_SECRET_ACCESS_KEY: ${LOCAL_S3_SECRET_ACCESS_KEY:-local-storage-only-change-me}
+      S3_BUCKET: ${LOCAL_S3_BUCKET:-carsharing-local}
+    volumes:
+      - seaweedfs_data:/data
+    ports:
+      - "127.0.0.1:${LOCAL_S3_PORT:-8333}:8333"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 4 --head --aws-sigv4 aws:amz:us-east-1:s3 --user \"$${AWS_ACCESS_KEY_ID}:$${AWS_SECRET_ACCESS_KEY}\" http://127.0.0.1:8333/$${S3_BUCKET}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: public.ecr.aws/docker/library/postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carsharing}
+      POSTGRES_USER: ${POSTGRES_USER:-carsharing}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${LOCAL_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build: *backend-build
+    environment: *backend-environment
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: *backend-build
+    environment:
+      <<: *backend-environment
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://127.0.0.1:3000,http://localhost:3000}
+      ACCOUNT_EMAIL_LINK_URL: ${ACCOUNT_EMAIL_LINK_URL:-http://127.0.0.1:3000/sign-in/email}
+      # Private local photo storage and infrastructure smoke tests.
+      LOCAL_S3_ENDPOINT_URL: http://seaweedfs:8333
+      LOCAL_S3_ACCESS_KEY_ID: ${LOCAL_S3_ACCESS_KEY_ID:-carsharing-local}
+      LOCAL_S3_SECRET_ACCESS_KEY: ${LOCAL_S3_SECRET_ACCESS_KEY:-local-storage-only-change-me}
+      LOCAL_S3_BUCKET: ${LOCAL_S3_BUCKET:-carsharing-local}
+      VEHICLE_PHOTO_MIN_COUNT: ${VEHICLE_PHOTO_MIN_COUNT:-1}
+      VEHICLE_PHOTO_MIN_LONG_EDGE: ${VEHICLE_PHOTO_MIN_LONG_EDGE:-0}
+      VEHICLE_PHOTO_MIN_SHORT_EDGE: ${VEHICLE_PHOTO_MIN_SHORT_EDGE:-0}
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    init: true
+    restart: unless-stopped
+
+  api-production:
+    profiles: ["production"]
+    build:
+      context: ./backend
+      target: production
+    environment:
+      <<: *backend-environment
+      DJANGO_DEBUG: "false"
+      # TLS redirection belongs to the future production ingress; keep HTTP usable for this local smoke test.
+      DJANGO_SECURE_SSL_REDIRECT: "false"
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    init: true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  seaweedfs_data:

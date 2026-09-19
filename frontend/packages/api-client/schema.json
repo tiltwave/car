@@ -1,0 +1,2816 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Car Sharing API",
+        "version": "1.0.0",
+        "description": "Public API shared by the Car Sharing mobile and web clients."
+    },
+    "paths": {
+        "/api/v1/": {
+            "get": {
+                "operationId": "root_retrieve",
+                "description": "Return API identity and links for client developers.",
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/csrf/": {
+            "get": {
+                "operationId": "accounts_csrf_retrieve",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Csrf"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/email/confirm/": {
+            "get": {
+                "operationId": "accounts_email_confirm_retrieve",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/email/redeem/": {
+            "post": {
+                "operationId": "accounts_email_redeem_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Redeem"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/email/request/": {
+            "post": {
+                "operationId": "accounts_email_request_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EmailRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChallengeResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/login/": {
+            "post": {
+                "operationId": "accounts_login_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordLogin"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/logout/": {
+            "post": {
+                "operationId": "accounts_logout_create",
+                "tags": [
+                    "accounts"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/me/": {
+            "get": {
+                "operationId": "accounts_me_retrieve",
+                "tags": [
+                    "accounts"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Profile"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "accounts_me_partial_update",
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedProfileUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Profile"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/me/deactivate/": {
+            "post": {
+                "operationId": "accounts_me_deactivate_create",
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Confirmation"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/me/password/": {
+            "post": {
+                "operationId": "accounts_me_password_create",
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordSetup"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/profiles/{account_id}/": {
+            "get": {
+                "operationId": "accounts_profiles_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "account_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicProfile"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/register/": {
+            "post": {
+                "operationId": "accounts_register_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-CSRFToken",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Browser POSTs: token obtained from GET /accounts/csrf/."
+                    },
+                    {
+                        "in": "header",
+                        "name": "X-Client-Type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Native/API testing: mobile. Browsers use CSRF instead."
+                    }
+                ],
+                "tags": [
+                    "accounts"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Registration"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChallengeResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/": {
+            "get": {
+                "operationId": "vehicles_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedPublicListingList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/{listing_id}/": {
+            "get": {
+                "operationId": "vehicles_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/{listing_id}/photos/{photo_id}/content/": {
+            "get": {
+                "operationId": "vehicles_photos_content_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "photo_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/": {
+            "get": {
+                "operationId": "vehicles_mine_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedOwnerListingList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vehicles_mine_create",
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/": {
+            "get": {
+                "operationId": "vehicles_mine_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "vehicles_mine_partial_update",
+                "description": "Edit own listing using its current revision. Owner edits require reapproval.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedListingUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/availability/": {
+            "get": {
+                "operationId": "vehicles_mine_availability_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerAvailability"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "vehicles_mine_availability_update",
+                "description": "Replace the complete owner schedule and date-block set using its loaded revision. This does not request listing reapproval.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AvailabilityUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerAvailability"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/availability/check/": {
+            "post": {
+                "operationId": "vehicles_mine_availability_check_create",
+                "description": "Read-only owner preview. Does not reserve dates. Real reservation/return integrations are not yet implemented; reservation_checks_integrated is false.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AvailabilityCheck"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AvailabilityResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/pause/": {
+            "post": {
+                "operationId": "vehicles_mine_pause_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Revision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/photos/": {
+            "post": {
+                "operationId": "vehicles_mine_photos_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PhotoUpload"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/photos/{photo_id}/content/": {
+            "get": {
+                "operationId": "vehicles_mine_photos_content_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "photo_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/photos/{photo_id}/cover/": {
+            "post": {
+                "operationId": "vehicles_mine_photos_cover_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "photo_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Revision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/photos/{photo_id}/delete/": {
+            "post": {
+                "operationId": "vehicles_mine_photos_delete_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "photo_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Revision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/resume/": {
+            "post": {
+                "operationId": "vehicles_mine_resume_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Revision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/mine/{listing_id}/submit/": {
+            "post": {
+                "operationId": "vehicles_mine_submit_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Revision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerListing"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/options/": {
+            "get": {
+                "operationId": "vehicles_options_retrieve",
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/owners/{owner_id}/": {
+            "get": {
+                "operationId": "vehicles_owners_list",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "owner_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedPublicListingList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/suggested-prices/": {
+            "post": {
+                "operationId": "vehicles_suggested_prices_create",
+                "tags": [
+                    "vehicles"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuggestionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suggestion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AvailabilityCheck": {
+                "type": "object",
+                "properties": {
+                    "pickup_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "days": {
+                        "type": "integer",
+                        "maximum": 366,
+                        "minimum": 1
+                    },
+                    "with_driver": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "days",
+                    "pickup_at",
+                    "with_driver"
+                ]
+            },
+            "AvailabilityMessage": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "message"
+                ]
+            },
+            "AvailabilityResult": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "pickup_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "return_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "gap_ends_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "gap_hours": {
+                        "type": "integer"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AvailabilityMessage"
+                        }
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AvailabilityMessage"
+                        }
+                    },
+                    "reservation_checks_integrated": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "available",
+                    "days",
+                    "gap_ends_at",
+                    "gap_hours",
+                    "pickup_at",
+                    "reasons",
+                    "reservation_checks_integrated",
+                    "return_at",
+                    "timezone",
+                    "warnings"
+                ]
+            },
+            "AvailabilityUpdate": {
+                "type": "object",
+                "properties": {
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/ModeEnum"
+                    },
+                    "weekdays": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "maximum": 6,
+                            "minimum": 0
+                        },
+                        "maxItems": 7
+                    },
+                    "blocked_dates": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "maxItems": 1000
+                    }
+                },
+                "required": [
+                    "blocked_dates",
+                    "mode",
+                    "revision",
+                    "weekdays"
+                ]
+            },
+            "CategoryEnum": {
+                "enum": [
+                    "economy",
+                    "sedan",
+                    "suv",
+                    "van"
+                ],
+                "type": "string",
+                "description": "* `economy` - Economy\n* `sedan` - Sedan\n* `suv` - SUV\n* `van` - Van"
+            },
+            "ChallengeResponse": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    },
+                    "challenge_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "challenge_id",
+                    "detail"
+                ]
+            },
+            "Choice": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "value"
+                ]
+            },
+            "ClientEnum": {
+                "enum": [
+                    "web",
+                    "mobile"
+                ],
+                "type": "string",
+                "description": "* `web` - web\n* `mobile` - mobile"
+            },
+            "ConditionEnum": {
+                "enum": [
+                    "excellent",
+                    "good"
+                ],
+                "type": "string",
+                "description": "* `excellent` - Excellent\n* `good` - Good / serviceable"
+            },
+            "Confirmation": {
+                "type": "object",
+                "properties": {
+                    "confirm": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "confirm"
+                ]
+            },
+            "Csrf": {
+                "type": "object",
+                "properties": {
+                    "csrf_token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "csrf_token"
+                ]
+            },
+            "Eligibility": {
+                "type": "object",
+                "properties": {
+                    "eligible": {
+                        "type": "boolean"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "eligible",
+                    "reasons"
+                ]
+            },
+            "EmailRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "FuelTypeEnum": {
+                "enum": [
+                    "petrol",
+                    "diesel",
+                    "hybrid",
+                    "electric"
+                ],
+                "type": "string",
+                "description": "* `petrol` - Petrol\n* `diesel` - Diesel\n* `hybrid` - Hybrid\n* `electric` - Electric"
+            },
+            "ListingCreate": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryEnum"
+                    },
+                    "condition": {
+                        "$ref": "#/components/schemas/ConditionEnum"
+                    },
+                    "model_year": {
+                        "type": "integer"
+                    },
+                    "offers_without_driver": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "offers_with_driver": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "make": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "model": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "seats": {
+                        "type": "integer",
+                        "maximum": 99,
+                        "minimum": 1
+                    },
+                    "transmission": {
+                        "$ref": "#/components/schemas/TransmissionEnum"
+                    },
+                    "fuel_type": {
+                        "$ref": "#/components/schemas/FuelTypeEnum"
+                    },
+                    "city": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "neighborhood": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "price_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "price_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "category",
+                    "city",
+                    "condition",
+                    "fuel_type",
+                    "make",
+                    "model",
+                    "model_year",
+                    "neighborhood",
+                    "seats",
+                    "transmission"
+                ]
+            },
+            "ListingOptions": {
+                "type": "object",
+                "properties": {
+                    "photo_policy": {
+                        "$ref": "#/components/schemas/PhotoPolicy"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "conditions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "transmissions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "fuel_types": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "newer_max_age_years": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "categories",
+                    "conditions",
+                    "currency",
+                    "fuel_types",
+                    "newer_max_age_years",
+                    "photo_policy",
+                    "transmissions"
+                ]
+            },
+            "LoginResponse": {
+                "type": "object",
+                "properties": {
+                    "account": {
+                        "$ref": "#/components/schemas/Profile"
+                    },
+                    "token": {
+                        "type": "string",
+                        "description": "Mobile clients only; store securely."
+                    },
+                    "csrf_token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "account"
+                ]
+            },
+            "Message": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "detail"
+                ]
+            },
+            "ModeEnum": {
+                "enum": [
+                    "every_day",
+                    "weekends",
+                    "selected_days"
+                ],
+                "type": "string",
+                "description": "* `every_day` - Every day\n* `weekends` - Weekends only\n* `selected_days` - Selected weekdays"
+            },
+            "OwnerAvailability": {
+                "type": "object",
+                "properties": {
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/ModeEnum"
+                    },
+                    "weekdays": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "maximum": 6,
+                            "minimum": 0
+                        },
+                        "maxItems": 7
+                    },
+                    "blocked_dates": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "maxItems": 1000
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "gap_hours": {
+                        "type": "integer"
+                    },
+                    "reservation_checks_integrated": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "blocked_dates",
+                    "gap_hours",
+                    "mode",
+                    "reservation_checks_integrated",
+                    "revision",
+                    "timezone",
+                    "weekdays"
+                ]
+            },
+            "OwnerListing": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "owner": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicProfile"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "make": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "model": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "model_year": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "condition": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ConditionEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "seats": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "transmission": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransmissionEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "fuel_type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FuelTypeEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "neighborhood": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "offers_without_driver": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "offers_with_driver": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "price_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "price_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "photos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerPhoto"
+                        },
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "is_paused": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "review_note": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "revision": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "required_photo_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "category",
+                    "city",
+                    "condition",
+                    "created_at",
+                    "currency",
+                    "fuel_type",
+                    "id",
+                    "is_paused",
+                    "make",
+                    "model",
+                    "model_year",
+                    "neighborhood",
+                    "offers_with_driver",
+                    "offers_without_driver",
+                    "owner",
+                    "photos",
+                    "price_with_driver",
+                    "price_without_driver",
+                    "required_photo_count",
+                    "review_note",
+                    "revision",
+                    "seats",
+                    "status",
+                    "transmission",
+                    "updated_at"
+                ]
+            },
+            "OwnerPhoto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "width": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "height": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "byte_size": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "is_cover": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "byte_size",
+                    "height",
+                    "id",
+                    "is_cover",
+                    "url",
+                    "width"
+                ]
+            },
+            "PaginatedOwnerListingList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerListing"
+                        }
+                    }
+                }
+            },
+            "PaginatedPublicListingList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicListing"
+                        }
+                    }
+                }
+            },
+            "PasswordLogin": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    },
+                    "client": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClientEnum"
+                            }
+                        ],
+                        "default": "web"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "PasswordSetup": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    },
+                    "current_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    }
+                },
+                "required": [
+                    "password"
+                ]
+            },
+            "PatchedListingUpdate": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryEnum"
+                    },
+                    "condition": {
+                        "$ref": "#/components/schemas/ConditionEnum"
+                    },
+                    "model_year": {
+                        "type": "integer"
+                    },
+                    "offers_without_driver": {
+                        "type": "boolean"
+                    },
+                    "offers_with_driver": {
+                        "type": "boolean"
+                    },
+                    "make": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "model": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "seats": {
+                        "type": "integer",
+                        "maximum": 99,
+                        "minimum": 1
+                    },
+                    "transmission": {
+                        "$ref": "#/components/schemas/TransmissionEnum"
+                    },
+                    "fuel_type": {
+                        "$ref": "#/components/schemas/FuelTypeEnum"
+                    },
+                    "city": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "neighborhood": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "price_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "price_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "revision"
+                ]
+            },
+            "PatchedProfileUpdate": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "whatsapp_number": {
+                        "type": "string",
+                        "maxLength": 64
+                    }
+                }
+            },
+            "Photo": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "width": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "height": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "byte_size": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "is_cover": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "byte_size",
+                    "height",
+                    "id",
+                    "is_cover",
+                    "url",
+                    "width"
+                ]
+            },
+            "PhotoPolicy": {
+                "type": "object",
+                "properties": {
+                    "min_count": {
+                        "type": "integer"
+                    },
+                    "max_count": {
+                        "type": "integer"
+                    },
+                    "max_bytes": {
+                        "type": "integer"
+                    },
+                    "min_long_edge": {
+                        "type": "integer"
+                    },
+                    "min_short_edge": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "max_bytes",
+                    "max_count",
+                    "min_count",
+                    "min_long_edge",
+                    "min_short_edge"
+                ]
+            },
+            "PhotoUpload": {
+                "type": "object",
+                "properties": {
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "photo": {
+                        "type": "string",
+                        "format": "binary"
+                    }
+                },
+                "required": [
+                    "photo",
+                    "revision"
+                ]
+            },
+            "Profile": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "email_verified": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "whatsapp_number": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "state": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StateEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "has_password": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "rental_eligibility": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Eligibility"
+                            }
+                        ],
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "email",
+                    "email_verified",
+                    "has_password",
+                    "id",
+                    "name",
+                    "phone_number",
+                    "rental_eligibility",
+                    "state",
+                    "whatsapp_number"
+                ]
+            },
+            "PublicListing": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "owner": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicProfile"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "make": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "model": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "model_year": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "condition": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ConditionEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "seats": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "transmission": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransmissionEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "fuel_type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FuelTypeEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "neighborhood": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "offers_without_driver": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "offers_with_driver": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "price_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "price_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "photos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Photo"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "category",
+                    "city",
+                    "condition",
+                    "currency",
+                    "fuel_type",
+                    "id",
+                    "make",
+                    "model",
+                    "model_year",
+                    "neighborhood",
+                    "offers_with_driver",
+                    "offers_without_driver",
+                    "owner",
+                    "photos",
+                    "price_with_driver",
+                    "price_without_driver",
+                    "seats",
+                    "transmission"
+                ]
+            },
+            "PublicProfile": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "PurposeEnum": {
+                "enum": [
+                    "verify",
+                    "login",
+                    "reactivate"
+                ],
+                "type": "string",
+                "description": "* `verify` - verify\n* `login` - login\n* `reactivate` - reactivate"
+            },
+            "Redeem": {
+                "type": "object",
+                "properties": {
+                    "challenge_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "purpose": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurposeEnum"
+                            }
+                        ],
+                        "description": "Optional for code entry; resolved by the server after validating proof.\n\n* `verify` - verify\n* `login` - login\n* `reactivate` - reactivate"
+                    },
+                    "code": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "pattern": "^[0-9]{6}$"
+                    },
+                    "token": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    },
+                    "client": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClientEnum"
+                            }
+                        ],
+                        "default": "web"
+                    },
+                    "confirm_reactivation": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "required": [
+                    "challenge_id"
+                ]
+            },
+            "Registration": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "whatsapp_number": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    }
+                },
+                "required": [
+                    "email",
+                    "name"
+                ]
+            },
+            "Revision": {
+                "type": "object",
+                "properties": {
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "revision"
+                ]
+            },
+            "StateEnum": {
+                "enum": [
+                    "active",
+                    "deactivated",
+                    "suspended"
+                ],
+                "type": "string",
+                "description": "* `active` - Active\n* `deactivated` - Self-deactivated\n* `suspended` - Admin-suspended"
+            },
+            "StatusEnum": {
+                "enum": [
+                    "draft",
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "suspended"
+                ],
+                "type": "string",
+                "description": "* `draft` - Draft\n* `pending` - Pending admin review\n* `approved` - Approved\n* `rejected` - Rejected\n* `suspended` - Suspended"
+            },
+            "Suggestion": {
+                "type": "object",
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "age_band": {
+                        "type": "string"
+                    },
+                    "price_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "price_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "rate_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "age_band",
+                    "currency",
+                    "note",
+                    "price_with_driver",
+                    "price_without_driver",
+                    "rate_id"
+                ]
+            },
+            "SuggestionRequest": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryEnum"
+                    },
+                    "condition": {
+                        "$ref": "#/components/schemas/ConditionEnum"
+                    },
+                    "model_year": {
+                        "type": "integer"
+                    },
+                    "offers_without_driver": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "offers_with_driver": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "required": [
+                    "category",
+                    "condition",
+                    "model_year"
+                ]
+            },
+            "TransmissionEnum": {
+                "enum": [
+                    "manual",
+                    "automatic"
+                ],
+                "type": "string",
+                "description": "* `manual` - Manual\n* `automatic` - Automatic"
+            }
+        },
+        "securitySchemes": {
+            "accountCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "carsharing_session"
+            },
+            "mobileBearer": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    }
+}
