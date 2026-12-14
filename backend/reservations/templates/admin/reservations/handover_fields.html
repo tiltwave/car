@@ -1,0 +1,7 @@
+{% csrf_token %}
+{{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+<div class="handover-fields">
+  <div class="action-field">{{ form.action.label_tag }}{{ form.action }}{{ form.action.errors }}</div>
+  <div class="action-field" data-handover-actual>{{ date.label_tag }}{{ date }}{{ date.errors }}</div>
+</div>
+{% if form.total %}<div class="action-field" data-handover-actual>{{ form.total.label_tag }}{{ form.total }}{{ form.total.errors }}</div>{% endif %}

@@ -1,0 +1,8 @@
+{% csrf_token %}
+{{ form.revision }}
+{{ form.non_field_errors }}{{ form.action.errors }}{{ form.revision.errors }}
+{% for field in form.visible_fields %}
+<div class="action-field"{% if field.name == "explanation" %} data-cancel-explanation{% endif %}>
+  {{ field.label_tag }}{{ field }}{{ field.errors }}
+</div>
+{% endfor %}

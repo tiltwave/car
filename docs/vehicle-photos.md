@@ -16,7 +16,7 @@ make web-run
 
 Use a test car you own, signed in at **http://127.0.0.1:3000/my-cars**. Select **Manage car** to reach **Car photos**. Use **http://localhost:8000/admin/** separately for the administrator. These tests change only the test car you select.
 
-1. Create/save a draft car or open a test car. Confirm the five guide drawings and limits are visible. With no photos, submit the car and try approving in admin: approval must fail with the minimum-photo message.
+1. Create/save a draft car or open a test car. Confirm **Choose a photo** and the upload controls appear above existing photos, with no suggested-view drawings. Photo-count, size and format limits remain visible. With no photos, submit the car and try approving in admin: approval must fail with the minimum-photo message.
 2. Choose a JPEG or PNG under 10 MB. Check the preview, cancel once, then choose it again and upload. Confirm **1 / 5 photos**, **Cover photo**, and persistence after refresh. Check the My cars list shows the cover.
 3. Upload WebP and, if available, HEIC/HEIF. The image should display after conversion even if the browser could not preview the original. Try a corrupt/unsupported file and one over 10 MB; expect an error and no additional saved photo.
 4. Add photos until there are five. Confirm another upload is unavailable. Choose **Make cover** on another photo; it should appear first and on My cars. Open a photo full size.
@@ -50,7 +50,7 @@ The queue shows 25 photos per page and supports pagination. Actions operate on o
 - At least **one photo** is required for approval/publication. Owners cannot delete below the minimum on currently approved cars, including paused cars. Admins may remove any inappropriate photo; insufficient-photo cars become hidden until enough photos are restored. Approval/pause values are preserved.
 - Photo changes do not send the entire listing back to review. New photos are unreviewed but display immediately subject to listing visibility. Review records reviewer/time. Admin deletion, cover changes and uploads record audit events. Uploader/reviewer identities are admin-only.
 - Admin photo review/deletion requires change-vehicle and manage-listings permissions. Actions are on the car's Django Admin page and the **MVP-016 Vehicle photos queue**; viewing a photo does not automatically mark it reviewed. View-vehicle or change-vehicle permission grants read-only browsing; it does not by itself grant review/deletion.
-- Five generic vector drawings suggest front, front passenger-side angle, rear, driver's seat/interior and rear seats. These are suggestions, not required categories. Automatic blur/content scoring and private trip photos remain later work.
+- Upload controls appear above the existing photo gallery; the five suggested-view drawings were removed at the user's request. There are no required photo-angle categories. Automatic blur/content scoring and private trip photos remain later work.
 
 ## Image processing and settings
 

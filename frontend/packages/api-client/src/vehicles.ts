@@ -1,4 +1,4 @@
-import type { components } from "./schema.d.ts";
+import type { components, operations } from "./schema.d.ts";
 import type { Transport } from "./accounts.ts";
 
 type Schemas = components["schemas"];
@@ -15,12 +15,33 @@ export type VehicleAvailability = Schemas["OwnerAvailability"];
 export type AvailabilityUpdate = Schemas["AvailabilityUpdate"];
 export type AvailabilityCheck = Schemas["AvailabilityCheck"];
 export type AvailabilityResult = Schemas["AvailabilityResult"];
+export type SearchOptions = Schemas["SearchOptions"];
+export type SearchResult = Schemas["SearchResult"];
+export type SearchItem = Schemas["SearchItem"];
+export type PublicVehicle = Schemas["PublicListing"];
+export type PublicVehiclePage = Schemas["PaginatedPublicListingList"];
+export type RentalSummary = Schemas["RentalSummary"];
+export type RentalQuery = NonNullable<operations["vehicles_rental_summary_retrieve"]["parameters"]["query"]>;
+export type SearchQuery = NonNullable<operations["vehicles_search_retrieve"]["parameters"]["query"]>;
+
+export function searchQueryString(data: SearchQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(data)) {
+    if (value !== undefined && value !== null && String(value) !== "") params.set(key, String(value));
+  }
+  return params.toString();
+}
 
 // Platform-independent operations. Pagination stays on our API, never follows an
 // absolute backend URL (which may name a container or a different origin).
 export function createVehicleApi(request: Transport) {
   const detail = (id: string) => `mine/${encodeURIComponent(id)}/`;
   return {
+    publicGet: (id: string) => request<PublicVehicle>(`${encodeURIComponent(id)}/`, "GET"),
+    ownerListings: (id: string, page = 1) => request<PublicVehiclePage>(`owners/${encodeURIComponent(id)}/?page=${Math.max(1, Math.trunc(page))}`, "GET"),
+    rentalSummary: (id: string, query: RentalQuery = {}) => request<RentalSummary>(`${encodeURIComponent(id)}/rental-summary/?${searchQueryString(query)}`, "GET"),
+    search: (query: SearchQuery = {}) => request<SearchResult>(`search/?${searchQueryString(query)}`, "GET"),
+    searchOptions: () => request<SearchOptions>("search/options/", "GET"),
     list: (page = 1) => request<VehiclePage>(`mine/?page=${Math.max(1, Math.trunc(page))}`, "GET"),
     get: (id: string) => request<Vehicle>(detail(id), "GET"),
     create: (data: VehicleInput) => request<Vehicle>("mine/", "POST", data),

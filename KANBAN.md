@@ -2,12 +2,58 @@
 
 This board is the persistent source of truth for project work. Every AI agent or human contributor must update the relevant card directly while working.
 
-## Current handoff — MVP-005 implemented; manual acceptance pending
+## Current handoff — MVP-007/008 ready for combined manual testing
+
+- **MVP-008I is Done, awaiting visual acceptance:** car name in the reservation heading links to that car's existing Django Admin page; reservation number remains plain text. No schedule link or permission changes. Five focused admin tests, Ruff and diff checks passed.
+
+- **MVP-008H is Done, awaiting visual acceptance (2026-10-19):** Actual pickup/return now remain visible as saved summaries with Confirm/Edit disclosures and green saved feedback. Warnings orange, errors red (light/dark admin palette). Saving state prevents duplicate handover submits; failed edits retain inputs and old saved date without section success. `make test`: 219 passed; admin-script tests: 14 passed; Ruff and diff checks passed. No model/business-rule changes or existing data edits. Refresh Manage reservation; see `docs/reservations.md` quick check.
+
+- **MVP-008G is Done, awaiting manual acceptance (2026-10-19):** Pickup/return status dropdowns reveal editable actual timestamps and save only on explicit confirmation. Dates default to now for new handovers; recorded actual dates can be corrected. Scheduled dates and prices stay unchanged. Nullable actual-pickup migration applied locally without backfilling existing reservations. `make test`: 215 passed; admin-script tests: 12 passed; Ruff, Django checks and migration drift checks passed. API ready. Live browser is at staff login, so authenticated visual check remains pending. Quick checklist: `docs/reservations.md` → actual pickup and return dates. Supersedes 008D/E/F handover UI below.
+
+- **MVP-008F is Done, awaiting manual acceptance (2026-10-19):** Admin may now explicitly choose either pickup status before scheduled time. Removed the time gate in UI/service; dates, calendar interval and price remain unchanged. Admin coordinates early handover manually. Pickup-date editing remains separate. `make test`: 209 passed; admin-script tests: 8 passed. MVP-007/008 manual acceptance remains pending. Supersedes MVP-008E's disabled-before-time behavior below.
+
+- **MVP-008E is Done, awaiting visual acceptance:** ✎ Edit now appears beside unconfirmed pickup status before pickup time. Opening it explains the scheduled start and shows disabled actions until then; refreshing at pickup time enables explicit confirmation. `make test`: 208 passed; admin-script tests: 8 passed. No model changes.
+
+- **MVP-008D is Done, awaiting visual acceptance:** Return box keeps scheduled-return pencil, places Record return beside Actual return, and removes separate Return status. Read-only duration uses saved actual return after confirmation. Internal verification/blocking and models unchanged. `make test`: 207 passed; admin-script tests: 8 passed.
+
+- **MVP-008C is Done, awaiting manual acceptance:** Edit scheduled return now supports shortening or extending approved collected rentals. Shortening keeps the total unless overridden; extension pricing, conflicts, audit/email and physical-return verification remain intact. `make test`: 206 passed; admin-script tests: 8 passed. Refresh Manage reservation; manual check in `docs/reservations.md` step 9.
+
+- **MVP-008B is Done, awaiting visual acceptance:** removed Action dropdown in favor of contextual status/price/pickup controls, a boxed Return section with distinct scheduled/actual return forms, and expandable cancellation with explicit confirmation. Full backend suite: 202 passed; admin-script checks: 8 passed. Refresh Manage reservation. No database migration, pricing-rule change or production deployment.
+
+- **MVP-008A is Done, awaiting visual acceptance:** compact admin summary with read-only Rental days after Pickup/Return. Changing Actual return previews exact duration without saving or adding fees; extensions derive whole-day duration under the backend lock. `make test`: 197 passed; duration-script tests: 4 passed. Refresh Manage reservation to review. No migration/data rewrite.
+
+- **MVP-008 is Done, awaiting user acceptance:** admin total-only corrections preserve original price/history and reservation status; global essential-email master/per-type controls default on, warn against disabling and pause retries. No payments or customer opt-out. Local migration applied; 193 backend tests, TypeScript/55 frontend tests and live vehicle/reservation HTTP smoke passed. Six-step combined guide: `docs/reservations.md`. MVP-007 manual acceptance remains pending.
+
+- **MVP-013G is Done, awaiting visual acceptance:** Find a car is always shown in the shared customer header, including landing and signed-out pages, linking to `/`. TypeScript, 55 tests and both-theme HTTP checks passed.
+
+- **MVP-013F is Done, awaiting visual acceptance:** one renter-first `SiteHeader` now serves every customer page. Signed out: home/Sign in; signed in: My reservations/My account, with car management under My account. Configurable link data lives in `frontend/apps/web/lib/site-navigation.ts`. TypeScript, 55 frontend tests, production build, HTTP checks and browser login/logout/menu/mobile checks passed. Django Admin unchanged; MVP-007 manual acceptance remains pending.
+
+- **MVP-006E is Done, awaiting visual acceptance:** results-only compact date/time controls retain equal text size and readable AM/PM; landing form unchanged. Web server started at `http://127.0.0.1:3000/search`. MVP-007 manual testing remains pending.
+
+- **MVP-008 implementation authorized (2026-10-18):** User explicitly allowed combined MVP-007/008 manual testing and authorized implementation. This supersedes the earlier test-before-implementation checkpoint; MVP-007 acceptance is still pending. Manual guide: `docs/reservations.md`.
+
+- **MVP-007B is Done, awaiting visual acceptance**: important reservation messages now appear in labeled semantic-color banners at the top of each card; canceled actor/reason/explanation and verified-return details retained. Removed the Ethiopia-time/payment sentence only from these cards. TypeScript, 52 frontend tests, both-theme contrast checks, production build and HTTP smoke passed. No backend/data changes.
+
+- **MVP-007A is Done, awaiting visual acceptance**: removed the secondary reservation-page toolbar and tightened heading/card spacing; details use responsive columns. Main navigation and reservation behavior unchanged. TypeScript, 48 frontend tests, build and both-theme HTTP checks passed. Fresh signed-in browser review was blocked by a local login proxy connection reset; see card evidence.
+
+- **MVP-007 is Done, awaiting user manual acceptance**: reservations, admin queues, handover verification and configurable notifications implemented. Four additive migrations applied locally. Verification: 182 backend tests, 48 frontend tests, TypeScript, production webpack build, account/vehicle HTTP integration and browser request/approval/cancellation checks passed. Manual guide: `docs/reservations.md`. Existing development data preserved; no production deployment or Git push.
+
+- **MVP-006C and MVP-006D are Success**: user confirmed UI manual testing and automated tests passed on 2026-09-26. Both cards moved to completed tasks. Public details/owner profiles and compact sorting are accepted. MVP-007 now connects Make reservation under separate authorization; see its current card.
+
+- **MVP-006 is Success**: user confirmed all manual tests passed on 2026-09-20. **MVP-006B is Done**, awaiting visual acceptance: results heading/My cars link removed, short filters and Sort share a desktop row. Original search card and landing page preserved. TypeScript, 42 tests, build, HTTP smoke and browser checks passed. The remaining MVP-006A managed-reference/data migration and actual bookings remain deferred.
+
+- **MVP-013E is Done, awaiting visual acceptance**: detail-page Manage is inside the Car details card at the top right. Existing actions and upload guards unchanged. TypeScript, 37 frontend tests and production webpack build passed; manual check is step 3 in `docs/manage-car-menu.md`.
+
+- **MVP-004B is Done, awaiting user visual acceptance**: removed the five photo-view guides and moved Choose a photo/upload/feedback above the gallery. Upload rules and stored photos unchanged. TypeScript, 37 frontend tests and production build passed; see `docs/vehicle-photos.md` step 1.
+
+- **MVP-003B is Done, awaiting user manual acceptance**: conditions are Excellent, Good and Fair across the API/admin/web; existing Good values and prices are preserved. Migration applied; 140 backend tests and 37 frontend tests passed. Open My cars → Add a car, check the three choices, save a Fair draft and reopen it. No Fair prices were seeded.
+
+- **MVP-013D is Done, awaiting user manual acceptance**: per-car Manage dropdowns and informational detail card implemented; owner navigation keeps My cars left and My account right. Read-only publication metadata uses backend rules. Verification: 136 backend tests, 36 frontend tests, production build, HTTP smoke and browser checks passed. Manual checklist: `docs/manage-car-menu.md`. Its acceptance is separate from MVP-005.
 
 - **MVP-016 is Success**: user confirmed manual acceptance on 2026-09-18. The admin photo review queue is complete; card moved to completed tasks. Prior verification: 115 backend tests passed.
 
 - **MVP-004 is Success**: user confirmed manual acceptance on 2026-09-18. Vehicle photo upload/management is complete; card moved to completed tasks. No cloud deployment was performed.
-- **MVP-005 is Done, awaiting user manual acceptance**: owner schedules/date blocks, global admin gap and shared availability preview are implemented. Backend: 132 tests passed; frontend: 31 tests passed; production build and real proxy smoke passed. Start at My cars → Manage car → Availability; `docs/vehicle-availability.md` has the 11-step checklist. Actual reservations/search/return verification remain later integrations; preview reports that reservation checks are not connected yet.
+- **MVP-005 is Success**: user confirmed manual testing includes availability on 2026-09-19; moved to completed tasks. MVP-006 search/discovery uses those schedule rules; MVP-007 now integrates actual reservation commitments and physical-return blocking. Managed neighborhood references remain separate MVP-006A.
 
 - **MVP-003A is Success**: Django Admin now uses **Available for rental: Yes/No**, with a matching green/red indicator and filter. Choose Yes alongside approval to publish; No pauses/hides. Automated and user manual verification passed. Existing listing data and the customer API are unchanged.
 
@@ -49,42 +95,381 @@ This board is the persistent source of truth for project work. Every AI agent or
 
 ## Done
 
-### MVP-005 — Define vehicle availability
+### MVP-008I — Reservation title links to its car
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-19
+- **Progress:** 100% implementation
+- **Scope:** Link only the car name in the admin reservation heading to its existing Django Admin vehicle page. Reservation number remains plain text. No schedule link, permissions or data changes.
+- **Verification:** `docker compose exec -T api python manage.py test reservations.test_handover_feedback --noinput` — 5 passed, including exact heading/link target, destination response and escaped car names. Ruff and `git diff --check` passed.
+- **Manual check:** Refresh Manage reservation, click its car name and confirm the matching car's Django Admin page opens.
+- **Progress log:**
+  - 2026-10-19 — Claimed authorized heading-link change, implemented the template-only link and regression test, updated guide and moved to Done after checks.
+
+### MVP-008H — Saved handover summary and feedback
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-19
+- **Progress:** 100% implementation; acceptance pending
+- **Scope:** Show saved actual pickup/return timestamps with collapsed Edit controls and green saved feedback. Initial handovers show Not recorded and Confirm pickup/return. Orange warnings/red errors on reservation management, Saving/duplicate-submit guard, retained failed inputs. No business-rule/model/pricing changes.
+- **Verification:** `make test` — 219 passed; `node --test backend/reservations/js_tests/*.test.cjs` — 14 passed; Ruff and `git diff --check` passed. Four new backend tests cover saved/collapsed summaries, warnings, stale correction/errors, return and no-pickup feedback; two new script tests cover Saving/repeat submit/back navigation and reset. No fresh authenticated browser visual check; user acceptance pending.
+- **Manual check:** Refresh Manage reservation. Confirm a test pickup/return date: saved timestamp + green feedback remain and editor collapses. Edit/reload to confirm persistence. Warnings should be orange and validation failures red. See `docs/reservations.md` MVP-008G/H quick check.
+- **Progress log:**
+  - 2026-10-19 — Claimed user-approved follow-up; inspected current admin forms/scripts and instructions.
+  - 2026-10-19 — Added persisted summaries, contextual success, scoped feedback palette and submit guard. Updated documentation and regression tests; moved to Done after all checks passed, not Success.
+
+### MVP-008G — Handover status with editable actual dates
+
+- **Status:** Done — awaiting user manual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-19
+- **Progress:** 100% implementation; acceptance pending
+- **Scope:** Implement approved pickup/return dropdown mockup. Selecting collected/returned reveals an editable actual timestamp, default now; explicit confirmation saves both. Add nullable actual pickup field without inventing legacy timestamps. Keep scheduled dates and price unchanged, allow handover before schedule and corrections to actual dates, preserve audit/permissions/revisions and preparation gap. Status reversal/clearing completed handover is not included; awaiting confirmation is a placeholder. Unusual actual chronology produces review warnings, not scheduled-time gates.
+- **Verification:** `make test` — 215 passed (final run); `node --test backend/reservations/js_tests/*.test.cjs` — 12 passed; Ruff passed; `makemigrations --check --dry-run` — no changes; Django check — no issues; `/readyz/` ready. Separate local migration service applied 0006 successfully. No existing reservation timestamps were rewritten, no production deployment or Git push.
+- **Manual check:** `docs/reservations.md` → Quick check: actual pickup and return dates. Browser reached admin login; authenticated visual verification not performed. MVP-007/008 combined acceptance remains pending.
+- **Progress log:**
+  - 2026-10-19 — Claimed after mockup approval; inspected model, services, admin and tests.
+  - 2026-10-19 — Implemented/migrated actual pickup field, status/date forms and corrections, audit snapshots, elapsed-duration preview and physical-handover availability. Added six backend and four JS regression tests; updated contributor/manual instructions. Moved to Done after final verification, not Success.
+
+### MVP-008F — Admin pickup confirmation before scheduled time
+
+- **Status:** Done — awaiting user manual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-19
+- **Progress:** 100% implementation
+- **Scope:** User explicitly removed the scheduled-time restriction on admin pickup-status updates. Both pickup choices enabled and service time gate removed; permission, revision, audit and lifecycle protections retained. Status-only change: no dates, price, calendar or model changes. Admin handles early handover coordination.
+- **Verification:** `make test`: 209 passed; `node --test backend/reservations/js_tests/*.test.cjs`: 8 passed. Ruff check/format and `git diff --check` passed after fixing an import-order warning. Tests cover both early choices, audit/time, unchanged schedule/price, permissions/stale revisions, no reversal after collection and cancellation/return protection. No authenticated browser visual review; acceptance pending.
+- **Manual review:** Refresh the live Django Admin Manage reservation page. Pickup status → ✎ Edit → Car picked up or Car not picked up should save for an approved future booking. Dates and total stay unchanged; after collection the scheduled-return pencil appears.
+- **Progress log:**
+  - 2026-10-19 — Claimed approved removal of pickup-time restriction; checked UI and service tests.
+  - 2026-10-19 — Removed only the timing gate, updated tests/instructions and verified backend/script suites. No migration or existing reservation edits.
+
+### MVP-008E — Discoverable pickup-status pencil
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-19
+- **Progress:** 100% implementation
+- **Scope:** Show ✎ Edit beside unconfirmed pickup status on approved/outstanding-return reservations, including before pickup time. Explain timing inside the editor and disable unavailable actions. Preserve explicit submission, backend timing/lifecycle guards, models and pricing. Early pickup/date editing remains unimplemented.
+- **Verification:** `make test`: 208 passed; `node --test backend/reservations/js_tests/*.test.cjs`: 8 passed. Ruff format/check and `git diff --check` passed. Added boundary regression for visible pencil, disabled/explained future actions, forged early POST rejection, exact-time confirmation and collected-state hiding. No authenticated browser review; user visual acceptance pending.
+- **Manual review:** Refresh Manage reservation for an approved future booking. Click ✎ Edit beside Pickup status; verify both choices and the available-from explanation appear. At pickup time, refresh and explicitly choose Car picked up or Car not picked up.
+- **Progress log:**
+  - 2026-10-19 — Claimed user-approved pickup pencil UI; separated control visibility from permission to confirm pickup.
+  - 2026-10-19 — Updated template, tests and instructions. Completed automated checks and moved to Done; no existing reservation or model changes.
+
+### MVP-008D — Simplify actual-return display
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Scope:** Retained scheduled-return pencil. Moved Record return beside Actual return and removed the separate Return status display/context. Explicit confirmation, actual-date duration, internal verification/blocking, pricing and all lifecycle guards preserved. No model/schema change.
+- **Verification:** `make test`: 207 passed. `node --test backend/reservations/js_tests/*.test.cjs`: 8 passed. Ruff check/format and `git diff --check` passed. Added early-return UI/POST regression covering placement, no mutation on viewing, future-date rejection, explicit save, actual duration and unchanged price. Authenticated browser visual review not performed; user acceptance pending.
+- **Manual review:** Refresh Manage reservation. Confirm scheduled-return edit remains, Actual return shows Not recorded or saved time, and Return status is absent. After pickup time, use Record return → Confirm return to record physical handover. Confirm Rental days updates without automatic price changes.
+- **Progress log:**
+  - 2026-10-18 — Claimed approved admin UI simplification; inspected template, context and regression checks.
+  - 2026-10-18 — Updated display, labels, guidance and regression tests. Completed automated checks; moved to Done without changing models, existing reservations or production.
+
+### MVP-008C — Shorten or extend scheduled return
+
+- **Status:** Done — awaiting user manual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Scope:** Admin may shorten or extend an approved collected rental through Edit scheduled return. Keep whole-day/future-return validation, locked conflict checks, revisions, audit and notification controls. Shortening preserves the current total unless explicitly overridden; extensions retain current-total/current-days pricing. Actual handover remains Verify return. No migration or customer date-editing changes.
+- **Verification:** `docker compose exec -T api python manage.py test reservations --noinput`: 44 passed. `make test`: 206 passed. `node --test backend/reservations/js_tests/*.test.cjs`: 8 passed. Ruff format/check and `git diff --check` passed. Existing data preserved; no production deployment. Authenticated browser review not performed; manual acceptance remains pending.
+- **Manual review:** On an approved collected test rental, use Edit scheduled return to select an earlier future whole-day return; leave total blank and confirm the total stays unchanged while Rental days updates. Test an explicit total override and a later extension. If the car is already back, use Verify return instead. See `docs/reservations.md` step 9.
+- **Progress log:**
+  - 2026-10-18 — Claimed user-authorized change; inspected service, contextual admin controls, pricing tests and notification handling.
+  - 2026-10-18 — Implemented earlier/later scheduled return and retained shortening total/optional override. Added four regression tests covering admin POST, pricing, audit/email, physical-return blocking and invalid/stale/unauthorized edits.
+  - 2026-10-18 — Updated guidance and completed 206 backend/8 interaction-script checks; moved to Done pending user acceptance.
+
+### MVP-008B — Contextual reservation controls
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Scope:** Removed Action dropdown. Inline status/total controls; scheduled-return pencil uses extension rules. Pickup status and Verify pickup; boxed Return with scheduled date, actual date, read-only duration and return status last, Verify return. Expandable cancellation shows optional explanation and explicit confirm only after a reason is selected. Relevant controls only; permissions, CSRF, revisions, audit, pricing and availability rules preserved.
+- **Verification:** `make test`: 202 passed, including 40 reservation tests; `node --test backend/reservations/js_tests/*.test.cjs`: 8 passed. Ruff checks/format and `git diff --check` passed. New control script serves HTTP 200. Django HTML/form and script behavior tested; authenticated browser visual acceptance remains pending. Existing data preserved; no migration or production deployment.
+- **Manual review:** Open Manage reservation. Check status/price controls, separate scheduled/actual return forms and read-only duration; cancel an edit to discard changes. Expand Cancel reservation, choose a reason, verify optional explanation and red confirmation appear; opening/selecting alone must not cancel. See `docs/reservations.md` for stage-specific workflows.
+- **Progress log:**
+  - 2026-10-18 — Claimed full user-authorized redesign. Inspected existing forms/template/preview and retained backend rules.
+  - 2026-10-18 — Implemented contextual forms and visibility, distinct return dates, boxed summary, independent error recovery and cancellation disclosure. Added five backend tests and three control-script tests; updated duration tests.
+  - 2026-10-18 — Completed 202 backend and 8 script checks, updated documentation and moved to Done awaiting user acceptance.
+
+### MVP-008A — Compact reservation administration
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Scope:** Compact stacked Status/Total/Pickup/Return/Rental days/Collection; original total only when different; collapsed Contact details/Admin help; visible warnings; no timezone sentence or Total ETB helper paragraph. Cancel dropdown and Explanation labels red. No editable day-count field.
+- **Behavior:** Authenticated no-store backend preview updates exact days/hours/minutes when Actual return changes; display only until Apply. Saved physical return is shown after reload; booked days remain the pricing basis without automatic late fees. Extension derives whole 24-hour days from submitted return date under the reservation lock, with existing price overrides and conflict checks. No customer changes, database migrations or existing data rewrites.
+- **Verification:** `make test`: 197 passed; targeted reservations: 35 passed. `node --test backend/reservations/js_tests/admin-duration.test.cjs`: 4 passed (live update wiring, invalid input, stale responses, expired sessions). Ruff checks/format and `git diff --check` passed; local script serves HTTP 200. Authenticated browser visual review not performed because available admin tabs require login.
+- **Progress log:**
+  - 2026-10-18 — Implemented approved compact layout, labels and collapsed guidance; 31 reservation tests passed. Deferred ambiguous billing changes.
+  - 2026-10-18 — User explicitly confirmed read-only Rental days moves after Pickup/Return and updates with Actual return. Removed editable input, added backend duration preview and date-driven admin extension, preserving manual actual-return pricing. Corrected timezone expectations in new tests; all final checks passed. Moved to Done; manual acceptance still pending.
+
+### MVP-008 — Admin pricing and essential reservation email controls
+
+- **Status:** Done — awaiting combined MVP-007/008 user manual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Authorization:** User authorized implementation and combined MVP-007/008 manual acceptance while MVP-007 remains Done.
+- **Scope:** ETB totals only, no payments. Admin total-only corrections at any stage without another acceptance workflow; preserve original total, audit history, dates/status/holds. Preserve current-total/current-days extension calculation and manual return charges. Global email master/per-type controls default on, warnings against disabling essential mail, no customer opt-out. Existing recipients and authentication email behavior retained.
+- **Acceptance evidence:** `make test` passed 193 tests, including 11 new pricing/email tests; `make web-check` passed TypeScript and 55 tests. `make web-vehicle-test` passed real Next/API/PostgreSQL/SeaweedFS flows including approved pre-pickup total correction, unchanged dates/status and original-price preservation; only unique fixtures cleaned. Ruff checks/format and `git diff --check` passed. `makemigrations --check --dry-run`: no changes; migration 0005 applied via separate local migration service. No fresh frontend build/browser visual run for this backend/admin-only change; Django admin rendering/forms covered by tests.
+- **Handoff:** Six-step core guide in `docs/reservations.md`; full checklist retained. Existing accounts, cars, reservations, object storage and per-type email choices preserved. No production deployment or Git push. Email remains local/private-file delivery. MVP-007 and MVP-008 are not Success until user acceptance.
+- **Progress log:**
+  - 2026-10-18 — Claimed authorized MVP-008 and reviewed overlap with MVP-007; reused locked pricing/outbox services.
+  - 2026-10-18 — Added audited total corrections, finite/nonnegative money validation, original/current admin display, global email master and per-type retry gates. Disabled types do not starve enabled types in retry batches. No confirmation email for pending price changes; confirmed price updates include previous/new totals.
+  - 2026-10-18 — Applied additive migration, completed automated and live integration checks, updated README/AGENTS and combined manual guide. Moved to Done awaiting user tests.
+
+### MVP-013G — Always-visible Find a car link
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100%
+- **Scope:** Find a car appears in shared header on every customer page, signed in or out, including landing. Links to `/`; no auth/backend changes.
+- **Verification:** `make web-check` passed TypeScript and 55 tests; `cd frontend && npm run test:http` passed, including always-visible link assertions across customer pages in both themes. `git diff --check` passed. No new build/browser run for this small link-only follow-up.
+- **Progress log:**
+  - 2026-10-18 — Claimed and completed authorized update using shared navigation data. Updated instructions/manual guide and regression assertions. Existing local server retained; MVP-007 acceptance still pending.
+
+### MVP-013F — Shared renter-first customer header
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-18
+- **Progress:** 100% implementation
+- **Scope:** One configurable header across customer pages. Home brand remains; signed out shows Sign in only, signed in shows My reservations and My account. Account overview/My cars/Add a car appear in the My account dropdown. Django Admin/backend rules unchanged.
+- **Implementation:** Mounted `SiteHeader` once in root layout; removed duplicate public/auth/search/owner/theme headers and obsolete `OwnerNavigation`. Shared link configuration, real no-store session checks, route/focus/pageshow/visibility refresh, successful-login/redemption/logout signals and 401 invalidation. No credentials/profile data in SSR or persistent browser storage. Retained native links, accessible dropdown, outside-click/focus dismissal, Arrow Down/Escape and both themes. My account content prioritizes reservations.
+- **Verification:** `make web-check` passed TypeScript and 55 tests (three new navigation/session cases); `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed; `cd frontend && npm run test:http` passed, checking exactly one guest header across customer route families and both themes. `git diff --check` passed. Browser verified real test-renter sign-in/logout transitions, one header, My cars/Add a car destinations, home link, keyboard focus/Escape, outside-click dismissal, 320px no-overflow dropdown and both themes. Restored Apple Inspired, original viewport and signed-out state; no reservations/cars/accounts changed. Existing local test account used; temporary browser tab closed after verification. 200% zoom and email-link UI transition remain in the manual checklist (redemption invalidation covered by unit tests).
+- **Progress log:**
+  - 2026-10-18 — User authorized implementation. Claimed scoped follow-up; preserved unrelated work/data and pending MVP-007 acceptance.
+  - 2026-10-18 — Consolidated headers and session behavior; updated README/AGENTS/menu/reservation instructions plus `docs/site-navigation.md`. Completed automated/browser verification. No production deployment, Git push, migrations or MVP-008 work.
+
+### MVP-006E — Compact results pickup and return controls
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-10-03
+- **Progress:** 100% implementation
+- **Authorization / scope:** User approved results-only date/time layout and starting the local server. Landing search and backend rules unchanged.
+- **Implementation:** Reduced date/time padding to 8px vertical / 6px horizontal; retained 16px text and native inputs, reserving 8.5rem for time including picker/AM/PM. Pickup/return share a desktop row; narrow containers wrap to prevent clipping. Full dates retained for unambiguous native editing. Return remains read-only and follows pickup. No data/API changes.
+- **Verification:** `make web-check` passed TypeScript and 52 tests; `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed. Local HTTP suite passed with new results-only/landing/readonly assertions in both themes. Browser at 1280px confirmed all four fields on one row, 16px fonts, 154px dates / 136px times. At 390px AM/PM fits; at 320px controls wrap without document overflow. Native keyboard time change updated return; restored 09:00. Desktop screenshot was clipped by the host panel, so desktop alignment was verified through rendered DOM measurements. User visual acceptance pending.
+- **Progress log:**
+  - 2026-10-03 — Claimed scoped follow-up and preserved existing work. Corrected HTTP assertion casing (`readOnly`) and reran successfully. API/db/SeaweedFS healthy; started `make web-run` on 127.0.0.1:3000. Updated manual guide. No MVP-008 work or production deployment.
+
+### MVP-007 testing support — Two local renter accounts
 
 - **Status:** Done
 - **Owner:** Codex `/root`
-- **Started:** 2026-09-18
-- **Last updated:** 2026-09-18
-- **Progress:** 100% implementation — awaiting user manual acceptance
-- **Notes:** Host calendar, manual blocks, daily rental boundaries, and prevention of overlapping confirmed bookings.
-- **Confirmed decision (2026-09-18):** One rental day is 24 hours from pickup. Rentals use whole-day increments, with no half-day or hourly rentals. For example, Monday 10 a.m. to Tuesday 10 a.m. is one rental day. This clarifies rental duration, not owner calendar-block boundaries.
-- **Confirmed availability/channel (2026-09-18):** Cars are available by default, subject to existing listing publication requirements, owner blocks, pending reservation holds and confirmed bookings. Renters initiate rentals through the website. This does not cancel the planned mobile client.
-- **Confirmed owner controls (2026-09-18):** Available every day (default); available on selected weekdays (recurring, such as Saturday/Sunday); and block specific calendar dates as exceptions to either schedule. Blocked dates, pending reservation holds and confirmed bookings override the recurring schedule. Availability checking must cover the entire requested rental interval, not just the pickup date, and be shared by future search and booking operations.
-- **Confirmed timezone (2026-09-18):** Pickup, return, recurring weekdays and blocked dates use Ethiopia local time (`Africa/Addis_Ababa`), regardless of the renter's device timezone.
-- **Confirmed cost display (2026-09-18):** No money collection in the MVP. Display the rental duration and calculated rental cost in ETB, using the selected driver option's daily price and the number of whole 24-hour rental days. No payment gateway or checkout collection is authorized.
-- **Confirmed reservation holds (2026-09-18):** Admin approves or declines rental requests for the MVP; owner approval is a possible later feature. A submitted request immediately holds the requested rental interval while pending admin approval. Approval retains the reservation; decline releases it. Renter cancellation of a pending request releases its hold immediately. Owner/renter cancellation after approval is allowed within the deadlines in MVP-007, not after pickup. User expects prompt admin decisions. Overlapping requests must not bypass pending holds. Pending requests do not expire automatically under the current agreed MVP policy.
-- **Confirmed pickup and turnaround (2026-09-18, clarified):** Renter selects pickup time when reserving. Gap hours are a single admin-configurable setting applying to all cars, not a per-car owner setting or hard-coded duration. Initial agreed gap is 12 hours. For advance availability, next available time = scheduled return time + applicable gap hours. Late returns are handled manually by admin, not automatically rescheduled. Changes to global gap hours apply to new reservations while preserving existing reservations and their previously agreed gap; retain the applicable gap with each reservation. Rental pricing remains based on rental days, not a buffer fee.
-- **Confirmed schedule protection (2026-09-18):** Owners cannot block dates or change recurring availability in a way that conflicts with pending or approved reservations without first resolving those reservations. Preserve existing reservations; never silently cancel or invalidate them on a schedule edit.
-- **Confirmed return-time rules (2026-09-18):** Without-driver scheduled returns must be between 06:00 and 22:00 Ethiopia local time; no returns after 22:00 or before 06:00. With-driver rentals may return at any time. For either driver option, flag a scheduled return after 20:00 or before 06:00 as unusual for the approving admin; the warning does not override the without-driver restriction. Whole 24-hour rental increments imply the same time of day at pickup and return; explain invalid times rather than silently changing duration or price. Late returns are manually handled by admin.
-- **Confirmed owner UI (2026-09-18, clarified):** Add an Availability section in My cars offering Every day (default), Weekends only (Friday 18:00 through the end of Sunday, with driver-specific return limits), and Selected weekdays with weekday checkboxes, plus a calendar to block specific dates. Implementation was subsequently authorized below.
-- **Confirmed weekend window (2026-09-18):** Weekend availability begins Friday at 18:00 and ends at the end of Sunday (Monday 00:00), Ethiopia local time. With-driver returns may reach that end-of-Sunday boundary; without-driver weekend returns must be before Sunday 22:00 as specified by the user. This supersedes the earlier Saturday/Sunday-only example and requires time-aware weekend availability rather than whole-weekday checkboxes alone. Other without-driver return rules remain in force. Whole 24-hour rental increments remain agreed; the availability-window end does not itself extend a rental beyond its booked duration.
-- **Confirmed return verification (2026-09-18, clarified):** Admin calls to confirm return. Until checked, assume scheduled return and apply the reservation's gap; an unchecked return does not block renting or restart the gap. If admin confirms the car has NOT returned, block new reservations for that car and flag affected existing subsequent pending/approved reservations for admin cancellation. Do not automatically cancel those reservations. Distinguish unchecked, returned and confirmed-not-returned outcomes; this operational block is separate from owner schedule and listing approval/pause. When the car subsequently returns, admin records actual return time, resolves the non-return block, and recalculates next availability as actual return time plus that reservation's applicable gap hours, still subject to recurring availability, date blocks and other reservations. Do not revive canceled reservations automatically.
-- **Confirmed gap/schedule interaction (2026-09-18):** The preparation gap may extend outside the owner's recurring availability. Only the rental interval must fit that schedule; the gap still prevents another rental until it ends. A subsequent rental must independently fit the owner's schedule and avoid date blocks, reservations and applicable gaps. For example, a Sunday return may have a gap extending into Monday without making a weekend-only car rentable on Monday.
-- **Later booking discussion:** Pending requests whose pickup time has passed and admin handling of emergencies after cancellation deadlines remain for MVP-007. Booking lifecycle and return verification implementations remain MVP-007/MVP-010; their availability implications are recorded here. The later workflows remain deferred; availability implementation was authorized below.
-- **Authorization:** User explicitly authorized implementation on 2026-09-18. Implement availability foundation only: owner schedule/date-block UI and API, global admin gap setting, shared availability checks, tests and documentation. No real reservation lifecycle, search, notifications or return verification. Preserve earlier decisions as future integration requirements.
+- **Started / Last updated:** 2026-09-28
+- **Progress:** 100% — requested local test accounts created and checked
+- **Scope:** Two persistent customer accounts for user manual testing; no application code or MVP-008 implementation.
+- **Verification:** Confirmed local Compose development database and absence of existing matching accounts/users. Created `renter@example.com` and `renter2@example.com` atomically, active/email-verified with audit events. Checked requested password hashes, authentication eligibility and reservation eligibility; neither user has staff/superuser/groups/permissions. Existing data preserved. Password is not recorded in project files. Browser sign-in not tested; MVP-007 manual acceptance remains pending.
+
+### MVP-007A — Compact customer reservation pages
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-09-28
+- **Progress:** 100% implementation — user visual acceptance pending
+- **Authorization:** User requested removing secondary Find a car/Refresh status controls and reducing excess vertical space; main navigation must remain unchanged.
+- **Scope:** Customer reservation list/detail layout only; retain booking rules, cancellation, error recovery, readable responsive controls and navigation. No admin/backend changes.
+- **Acceptance:**
+  - [x] Duplicate page-level controls removed; main navigation unchanged.
+  - [x] Compact responsive spacing and reservation information layout.
+  - [x] Frontend checks and layout verification recorded (signed-in limitation below).
+  - [ ] User visual acceptance.
+- **Progress log:**
+  - 2026-09-28 — Claimed authorized UI follow-up. MVP-007 manual acceptance remains pending; existing data and unrelated work preserved.
+  - 2026-09-28 — Removed list/detail secondary toolbar, retaining the unchanged main navigation. Added opt-in compact shell/card spacing used only here, four summary columns on large screens and two instruction columns on wider screens, stacking on phones. Single-page pagination is hidden; error-only Try again preserves explicit recovery. No backend/authentication/booking changes. Updated `docs/reservations.md` with browser-reload and layout checks.
+  - 2026-09-28 — `make web-check` passed TypeScript and 48 tests; production webpack build passed; `cd frontend && npm run test:http` passed including new both-theme list/detail toolbar/nav assertions. Browser confirmed the compact signed-out shell and unchanged navigation. Two isolated vehicle-smoke attempts stopped at login HTTP 500 (Next proxy ECONNRESET); each cleaned only its own fixtures. Fresh populated-card browser verification remains for user acceptance; no existing records were changed and no unrelated authentication fix attempted.
+  - 2026-09-28 — Reopened for user-requested removal of the divider between rental details and pickup/return instructions; retain separation between reservation cards.
+  - 2026-09-28 — Removed only the instruction section’s top border; retained spacing, outer card borders and all data/actions. `make web-check` passed TypeScript and all 52 tests; manual guide updated. No new browser/build run for this CSS-class-only change.
+  - 2026-09-28 — Reopened for authorized removal of leftover instruction padding so all row gaps use 12px.
+  - 2026-09-28 — Removed `pt-3` from the instructions wrapper, retaining `mt-3` and `gap-3` for consistent 12px row spacing. TypeScript and all 52 tests passed via `make web-check`; `git diff --check` passed. No other layout or behavior changes; no new browser/build run.
+
+
+### MVP-007C — Single-line reservation banners
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-09-28
+- **Progress:** 100% implementation
+- **Scope:** Status followed by a colon and reason in one inline row, with no visible reservation number; preserve highlights, messages and natural wrapping without truncation on narrow screens. No booking/navigation changes.
+- **Verification:** `make web-check` passed TypeScript and all 52 frontend tests; `git diff --check` passed. Manual guide updated. No new browser or production build run for this markup-only adjustment.
+- **Progress log:**
+  - 2026-09-28 — Claimed and completed authorized formatting adjustment: `#4 — Canceled by renter — Car no longer needed`. User visual acceptance pending.
+  - 2026-09-28 — Reopened: user requested removing the displayed number and dash separators, using `Canceled by renter: Car no longer needed`.
+  - 2026-09-28 — Simplified the label as requested, preserving highlight colors, optional explanation, accessible reservation identifier and wrapping. `make web-check` passed TypeScript and 52 tests. Manual guide updated.
+
+
+### MVP-007B — Prominent reservation messages
+
+- **Status:** Done — awaiting user visual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-09-28
+- **Progress:** 100% implementation — automated checks passed; user visual acceptance pending
+- **Scope / authorization:** User approved top-of-card highlighted pending, confirmed, canceled/declined and return messages, with readable labels; remove the Ethiopia-time/payment sentence. Preserve navigation, booking rules and private data boundaries.
+- **Acceptance:**
+  - [x] Prominent semantic-color banners in list/detail cards, including cancellation actor/reason.
+  - [x] Removed redundant sentence; preserved optional explanation and verified-return details.
+  - [x] Both-theme contrast, frontend checks/build and documentation verified.
+  - [ ] User visual acceptance.
+- **Progress log:**
+  - 2026-09-28 — Claimed authorized presentation-only follow-up; no backend or data changes planned.
+  - 2026-09-28 — Added top-of-card status banners with explicit text labels, live status semantics, wrapping explanations and reservation numbers. Amber pending, green confirmed, soft-red canceled/declined and informational completion/return/office guidance. Canceled rentals retain separate verified-return messages. Highlighted cancellation confirmation guidance too. Added shared warning/info semantic tokens to both themes; no hard-coded screen palette or navigation/booking changes.
+  - 2026-09-28 — `make web-check` passed TypeScript and all 52 frontend tests, including four new message tests and 4.5:1 contrast assertions for new token pairs in both themes. Production webpack build and `cd frontend && npm run test:http` passed; `git diff --check` passed. Updated manual guide. No new populated-card browser verification or backend suite run for this presentation-only change; user visual acceptance remains pending.
+
+
+### MVP-007 — Reservations, admin queues and handover verification
+
+- **Status:** Done — awaiting user manual acceptance
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-09-27
+- **Progress:** 100% implementation — automated verification complete; user manual acceptance pending
+- **Authorization:** User authorized implementation. Includes basic pickup/return and notifications formerly deferred to MVP-009/010; excludes payments, mileage/trip photos and external deployment.
+- **Reservation:** Active verified account, optional phone; whole 24-hour periods, Ethiopia time, ETB total; driver choice; immutable customer dates. Pending holds immediately, no automatic expiry, overdue pending flagged and cannot be approved. Lock accounts then listing then reservation; duplicate/overlap protection and price reconfirmation. Snapshot global preparation gap (12 hours initially).
+- **Admin queues:** Pending approval; pickup verification after pickup time; return verification after scheduled return; cancellations unseen by admin. Required pickup/return instructions before approval. Initial pickup grace one hour, configurable; verified no pickup suggests explicit cancellation after grace, releasing without gap. Missing verification never implies no pickup.
+- **Return:** Automatically block new bookings after scheduled return until resolved. Prefill scheduled return/current total; admin confirms or edits. Return changes do not automatically charge lateness. Confirmed actual return plus saved gap controls availability. Cancellation after collection/uncertain custody keeps return block. Flag affected future bookings, never auto-cancel. Internal live return-grace configuration initially six hours; no customer disclosure/automatic fee.
+- **Extension:** After collection, renter calls office; only admin changes return by whole days and total price. Resolve all conflicts including preparation gaps before save; admin must explicitly cancel conflicts first. Suggested total uses current total/current duration (not original daily rate); admin may override total. Preserve original agreed total and adjustment history. Before collection customers cancel/rebook rather than editing dates.
+- **Cancellation:** Renter before pickup, owner at least three hours before pickup, admin until physical return. Required reason and optional explanation for all. One configurable reason table with Active/Renter/Owner/Admin visibility; save reason text on reservation, no reason FK. Cancellation immediate; Seen by admin actor/time is acknowledgment only.
+- **Notifications:** Global per-event email toggles. Approval and admin date/price updates email renter; no submission confirmation email. Role-specific cancellation toggles email active staff with reservation-management permission/email. Cancellation queue retained regardless of email settings. Durable email delivery status/retry, existing Django/local mailbox only.
+- **Other rules:** Account/listing changes preserve existing bookings with review flags. Customer contact data stays admin-only. No silent rewriting of finalized prices/returns. Production delivery remains operator-configured; SMTP exactly-once delivery is not promised after ambiguous failures.
+- **Acceptance:**
+  - [x] Backend models/services, admin queues/settings and generated API contracts.
+  - [x] Atomic booking/extension protection and real availability integration.
+  - [x] Web request/list/cancel and sign-in return flow in both themes.
+  - [x] Regression/concurrency/privacy tests, build, integration checks and manual guide.
+  - [ ] User acceptance.
+- **Progress log:**
+  - 2026-09-27 — Claimed authorized implementation. This scope supersedes earlier phone-required, optional admin reason, unchecked-return-not-blocking and original-rate extension decisions. Preserve existing workspace/data; no production deployment or Git push.
+
+  - 2026-09-27 — Added reservation records, audited locked services, private API, admin action/queue screens, configurable reasons/email policy and retryable outbox. Wired availability commitments and optional-phone eligibility. Applied initial additive local migrations. Initial tests found an admin static-storage test setup issue, corrected. Added web confirmation/list/cancel and constrained sign-in return routes; no production deployment.
+  - 2026-09-27 — Codex verification: `make test` passed all 182 tests, including 20 reservation tests with concurrent request/replay/extension checks. `make web-check` passed TypeScript and all 48 frontend tests. `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed. `make web-auth-test`, extended vehicle/reservation HTTP smoke (browser-review mode), and `cd frontend && npm run test:http` passed. Django system checks and `makemigrations --check --dry-run` passed; four additive reservation migrations applied. `git diff --check` passed.
+  - 2026-09-27 — Browser verified signed-out reservation return after sign-in, driver/total selection, optional phone, pending request, admin approval/instructions, immediate renter cancellation with Other/blank explanation, and separate admin Seen acknowledgment. Checked phone-width overflow and corrected admin list timezone to Ethiopia. Temporary test users/cars/reservations/storage objects were cleaned by the scoped fixture routine; unrelated development data preserved. Local test email files may remain. Manual checklist and operational limits are in `docs/reservations.md`; user acceptance remains unchecked. Next development server remains running; no commit, push, cloud deployment or payment integration.
+
+
+### MVP-006B — Results heading, navigation and filter toolbar
+
+- **Status:** Done
+- **Owner:** Codex `/root`
+- **Started / Last updated:** 2026-09-20
+- **Progress:** 100% implementation — awaiting user visual acceptance
+- **Authorization:** User approved the final sketch, explicitly cancelling all proposed search-card changes.
+- **Scope:** Results page only: remove visible Find your car heading and My cars navigation link; filter labels Price, Type, Driver, More filters, Reset; Sort alongside filters on desktop, responsive wrapping on phones. Preserve original search form/card, landing page, car cards, filtering and total-cost behavior.
 - **Acceptance criteria:**
-  - [x] Owner can save every-day/weekend/selected-weekday availability and block/unblock dates with authorization, revision checks and audit history.
-  - [x] Backend handles Ethiopia time, whole 24-hour rentals, return restrictions, weekend boundaries and gap overlap rules.
-  - [x] Admin can edit one global gap setting, initially 12 hours, with stale-write protection.
-  - [x] Future occupied-interval/non-return integration interfaces tested without creating reservation workflows.
-  - [x] Web UI, shared generated contracts, migration, regression checks and manual documentation verified.
+  - [x] Scoped UI changes implemented without search-card/landing changes.
+  - [x] Frontend checks, build and responsive/interaction verification recorded.
+  - [ ] User visual acceptance.
+- **Progress log:**
+  - 2026-09-20 — Codex `/root` claimed the approved UI follow-up and read bundled Next.js client/server documentation. No backend/data changes.
+  - 2026-09-20 — Removed results My cars link and replaced visible heading with a screen-reader-only Search results heading. Shortened toolbar labels without changing dialog titles, moved existing Sort handler into toolbar, and retained theme tokens/44px targets. Search Card/form confirmed byte-for-byte identical to pre-edit snapshot. Landing rendering conditions unchanged. Updated HTTP assertions and manual instructions in `docs/vehicle-search.md`.
+  - 2026-09-20 — `make web-check` passed TypeScript and 42 tests; `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed; `cd frontend && npm run test:http` passed (both theme shells, landing/account/owner navigation, public API); `git diff --check` passed.
+  - 2026-09-20 — Browser screenshots checked desktop, 1024px, 768px and 390px widths. Filters/Sort share a desktop/tablet row; phone controls wrap. Applied maximum total 1300 ETB (10 to 4 results), selected lowest total price (URL and order verified), then Reset (10 results; dates/neighborhood retained). The automation select call reported a transient retention error during navigation; subsequent UI confirmed correct selected value/URL/order. Reset viewport and closed only the temporary test tab. No database mutation, external deployment, commit or push.
+
+### MVP-013E — Manage inside the detail card
+
+- **Status:** Done
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-19
+- **Last updated:** 2026-09-19
+- **Progress:** 100% implementation — awaiting user visual acceptance
+- **Authorization:** User approved the sketch moving Manage from above/left of the Car details card to its inside top-right corner.
+- **Scope:** Detail-page menu placement only. Reuse the existing card-header menu layout; preserve menu actions, feedback, busy guards, photo anchors and the right-hand information card.
+- **Acceptance criteria:**
+  - [x] Manage is inside the detail card opposite Car details, using the existing right-aligned dropdown and full-width feedback layout.
+  - [x] Existing handlers and permissions are unchanged; frontend checks pass.
+  - [x] Manual instructions updated.
+  - [ ] User visual acceptance.
+- **Progress log:**
+  - 2026-09-19 — Codex `/root` claimed this bounded UI follow-up. No backend, storage or data changes planned.
+  - 2026-09-19 — Moved the existing VehicleManageMenu into a two-column header inside the detail Card, using `placement="card-header"`. Removed the outside wrapper; kept all callbacks, photo guards, anchors and information card. Updated `docs/manage-car-menu.md` step 3.
+  - 2026-09-19 — `make web-check` passed TypeScript and 37 tests; `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed; `git diff --check` passed. Reuses the existing My cars card-header layout; no new browser interaction run for this bounded markup change. User should confirm desktop/phone positioning, dropdown fit and Refresh status feedback. No backend changes, external deployment or commit/push.
+
+### MVP-004B — Simplify photo upload layout
+
+- **Status:** Done
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-19
+- **Last updated:** 2026-09-19
+- **Progress:** 100% implementation — awaiting user manual acceptance
+- **Authorization:** User approved removing the five suggested photo-view drawings and moving Choose a photo/upload controls above existing photos.
+- **Scope:** Photo-section layout and documentation only. Preserve existing photos, five-photo limit, file validation, preview, permissions, cover/delete actions and all backend rules.
+- **Acceptance criteria:**
+  - [x] Five suggested views are removed and upload controls precede the gallery.
+  - [x] Empty/full/suspended states and existing upload/gallery behavior are preserved in code; no mutation handlers or access conditions changed.
+  - [x] Frontend checks and updated manual instructions recorded.
   - [ ] User manual acceptance.
 - **Progress log:**
-  - 2026-09-18 — Claimed authorized MVP-005 implementation. Actual reservations and return verification remain later-card integrations; existing development data will be preserved.
-  - 2026-09-18 — Added lazy-default owner schedules, date blocks, seeded global policy, revision/audit-protected API/admin, reusable Ethiopia-time evaluator and responsive owner UI. Initial regression suite passed 131 tests; frontend 31 tests passed. Real proxy checks passed; finishing final run after an additional schedule-protection boundary test.
-  - 2026-09-18 — Codex verification: `make test` passed 132 tests; `make web-check` passed TypeScript and 31 tests; `npm run build -- --webpack` in frontend/apps/web passed production build. Changed Python files passed Ruff. Migration dry-run reported no changes and OpenAPI validation passed; migration 0003 applied locally and generated contracts refreshed.
-  - 2026-09-18 — Real Next→Django smoke (`scripts.web_vehicle_smoke.run(browser_review=True)`) passed availability persistence/preview, CSRF, owner isolation, stale revisions and existing vehicle/photo flows. Browser verified weekend/date-block saves and reload persistence; 390px viewport had no horizontal overflow. Native datetime-local filling was unreliable in browser automation: picker interaction and full theme/keyboard checks remain for user acceptance; API/proxy preview checks passed. Disposable fixtures were cleaned; existing data preserved.
-  - 2026-09-18 — Moved to Done, not Success. Manual guide: `docs/vehicle-availability.md` (11 steps); entry: My cars → Manage car → Availability. No actual reservations/search/return workflows or external deployment introduced.
+  - 2026-09-19 — Codex `/root` claimed the user-authorized UI follow-up; no backend or storage changes planned.
+  - 2026-09-19 — Removed PhotoGuides and its unused vector component, moved the existing uploader and feedback before the gallery, and simplified empty-state text so it no longer points below. Kept all size/count/permission checks, preview and gallery actions unchanged. Updated `docs/vehicle-photos.md`.
+  - 2026-09-19 — `make web-check` passed TypeScript and 37 tests; `cd frontend && npm run build --workspace @carsharing/web -- --webpack` passed; `git diff --check` passed. Browser verification reached the signed-out gate, so authenticated visual/upload interaction remains a user manual check. Closed only the temporary verification tab. No photos/data deleted, backend changes, external deployment or commit/push.
+- **Manual check:** Sign in → My cars → Manage → Photos. Confirm no suggested-view panel; Choose a photo/preview/upload appears before saved photos on desktop and phone. Check preview/cancel/upload, existing cover/delete actions and the unchanged five-photo limit.
+
+### MVP-003B — Three vehicle conditions
+
+- **Status:** Done
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-19
+- **Last updated:** 2026-09-19
+- **Progress:** 100% implementation — awaiting user manual acceptance
+- **Authorization:** User approved Excellent, Good and Fair; rename the existing Good / serviceable label to Good.
+- **Scope:** Shared backend choices, listing/rate model migration, API/admin choices, generated contracts and web form compatibility. Preserve existing excellent/good values and rates. Fair denotes wear but a safe, roadworthy vehicle; no invented prices or changes to approval rules.
+- **Acceptance criteria:**
+  - [x] API, admin and web expose Excellent, Good, Fair in that order (live API, model-form tests and existing backend-driven web selector).
+  - [x] Fair can be saved/edited and used for admin-configured price suggestions; missing Fair rates return no suggestion, never a fabricated fallback.
+  - [x] Existing Good records/rates are preserved; migration and automated checks pass.
+  - [ ] User manual acceptance.
+- **Progress log:**
+  - 2026-09-19 — Codex `/root` claimed the bounded condition follow-up. Web choices already come from the backend; update that source of truth rather than hard-code another frontend list. No work on backlog account editing or reservations.
+  - 2026-09-19 — Updated shared Condition choices and applied vehicles.0004_vehicle_conditions with `make migrate`; choices-only migration, no record/rate rewrites. Regenerated OpenAPI contracts via `make web-api-generate`. Added Fair create/edit/reapproval, exact options/model-form choices, all six pricing bands, missing-rate and frontend round-trip regressions. README and contributor guidance updated.
+  - 2026-09-19 — Verification by Codex: `make test` passed 140 tests; `make web-check` passed TypeScript and 37 tests; `makemigrations --check --dry-run` reported no changes; `spectacular --validate --fail-on-warn` passed; live GET `/api/v1/vehicles/options/` returned the three ordered choices. Ruff lint/format checks for changed Python files and `git diff --check` passed. User visual/manual acceptance remains pending; no new browser interaction test claimed for this follow-up.
+- **Manual check:** Open My cars → Add a car → Condition; confirm Excellent / Good / Fair. Save a Fair draft and reopen Edit car to confirm it remains Fair. In Django Admin, both Vehicle listings and Suggested rates offer the same choices. Missing Fair rate should show no suggestion, without preventing an owner-entered price.
+
+### MVP-013D — Per-car Manage menu and listing information
+
+- **Status:** Done
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-19
+- **Last updated:** 2026-09-19
+- **Progress:** 100% implementation — awaiting user manual acceptance
+- **Authorization:** User approved implementation of the per-car Manage dropdown and informational right-hand card, following sketches. This explicitly permits the UI refinement while MVP-005 manual acceptance remains pending.
+- **Scope:** Manage dropdown on each My cars card and on the car detail page; links to car details/edit/photos/availability and existing conditional submit/pause/resume/refresh actions. Right-hand card becomes Listing information (review status, visibility, admin feedback, outstanding requirements), without navigation/action buttons. My cars stays on the left in owner navigation; My account on the right. Preserve both themes, phone/keyboard access, cookie/CSRF, revisions and privacy. No new reservation workflows, backend state transitions, automatic selection, deployment or Git push.
+- **Acceptance criteria:**
+  - [x] One or multiple cars have clearly scoped Manage menus; detail page retains the same entry point.
+  - [x] Informational card has no action/navigation controls; status and requirements remain accurate.
+  - [x] Existing actions preserve revision/permission checks, error recovery and photo busy safeguards.
+  - [x] Responsive/keyboard/theme behavior, regression checks and manual guide verified.
+  - [ ] User manual acceptance.
+- **Progress log:**
+  - 2026-09-19 — Codex `/root` reopened for the approved navigation mockup: My cars text remains a direct link; a separate dropdown arrow offers View my cars and Add a car. Remove the page-header Add a car button when cars exist; retain a prominent Add your first car button only for a loaded empty collection. Keep per-car Manage, permissions and account navigation unchanged.
+  - 2026-09-19 — Implemented the shared navigation disclosure with semantic theme tokens, 44px targets, ArrowDown/Tab/Escape, outside focus/click dismissal and route/link close. Removed the unconditional header Add action; the verified-empty collection retains a primary Add your first car button, full-width on phones. Extended HTTP regressions for the split navigation, closed initial state and no premature empty-state action. `make web-check` passed TypeScript and 36 tests; production webpack build, `npm run test:http`, real-proxy vehicle smoke and `git diff --check` passed. Browser verified one-car (no page Add button) and zero-car (prominent button plus dropdown) fixture accounts, both paths to the existing add form, direct My cars link, account navigation, keyboard focus/dismissal and 320px no overflow. Restored viewport, signed out fixtures, closed test tab; smoke cleanup removed only its disposable accounts/cars/photos/audits. README, contributor guidance and manual checks updated. Done, not Success; no backend changes or external deployment.
+  - 2026-09-19 — Codex `/root` reopened for the user's requested persistent My cars link when signed in. Reuse owner navigation on authenticated My Account and password-setup screens; retain signed-out navigation and existing account validation. Account editing remains backlog MVP-017.
+  - 2026-09-19 — Extracted shared OwnerNavigation and selected it from the account screen's validated signed-in state for account summary/password setup. My cars stays left and My account right; logged-out account/sign-in navigation is unchanged. `make web-check` passed TypeScript and 36 tests, production webpack build and HTTP smoke passed. Real-proxy vehicle smoke passed and cleaned its exact fixtures. Browser verified My Account → top-nav My cars → My Account, 320px no overflow, and Sign in navigation restored after logout; viewport restored and test tab closed. Password-setup navigation is wired but its no-password browser branch remains a manual check. Updated contributor guidance/manual step 10; Done pending acceptance. No backend, session-policy or profile-editing changes.
+  - 2026-09-19 — Codex `/root` reopened the card for the user's request to remove the visible “1 car / 2 cars” count above the cards. Preserve single-car layout, multiple-car pagination, empty state and per-car Manage menus.
+  - 2026-09-19 — Removed the car-count line and its spacing, leaving cards directly after the page header. Internal count still controls empty/single/multiple-car layouts; pagination and Manage are unchanged. Manual step 1 updated. `make web-check` passed TypeScript and 36 tests; `git diff --check` passed. No new browser test for this markup-only removal. Returned to Done pending manual acceptance.
+  - 2026-09-19 — Codex `/root` reopened this card for the explicitly authorized removal of the standalone My cars Refresh button. Preserve Manage → Refresh status, car count, pagination and error recovery.
+  - 2026-09-19 — Removed the page-level Refresh button and its unnecessary layout wrapper; retained the car-count status, per-car refresh, pagination and failed-load retry. Manual step 1 updated. `make web-check` passed TypeScript and 36 tests; `git diff --check` passed. No new browser run for this bounded markup removal. Returned to Done pending manual acceptance.
+  - 2026-09-19 — Codex `/root` reopened this card for the user's explicit, single adjustment: left-align Add a car directly below the My cars description. Leave both Refresh controls and other pages' header actions unchanged.
+  - 2026-09-19 — Added an opt-in below-description header action placement used only by My cars. Add a car is now left-aligned below the description; both Refresh controls remain unchanged. `make web-check` passed TypeScript and 36 tests; `git diff --check` passed. Browser inspected the desktop header and confirmed left alignment/no overflow at desktop and 320px; restored viewport and closed the temporary tab. Manual step 1 updated. Done pending user acceptance; no backend/data changes.
+  - 2026-09-19 — Codex `/root` reopened the card for the explicitly authorized removal of the car make/model/year heading inside Manage. Preserve the title outside the dropdown, accessible car identification, all menu options and existing behavior.
+  - 2026-09-19 — Removed only the redundant visible title from the shared dropdown (My cars and car detail page). Preserved car-specific accessibility labels and every navigation/action option. Updated manual step 2. `make web-check` passed TypeScript and all 36 tests; `git diff --check` passed. No browser test rerun for this markup-only removal; returned to Done pending user acceptance.
+  - 2026-09-19 — Codex `/root` reopened this card for the user-approved sketch: move each My cars Manage trigger to the top-right beside the title on desktop and phones. Preserve menu actions and detail-page placement; verify wrapping, dropdown alignment and full-width feedback. No backend or data changes.
+  - 2026-09-19 — Top-right adjustment complete: card header keeps title left/Manage right, full-width metadata and action feedback below, with right-aligned dropdown. Detail-page placement/actions unchanged. `make web-check` passed TypeScript and 36 tests; `cd frontend && npm run build --workspace @carsharing/web -- --webpack` and `npm run test:http` passed. Real-proxy `scripts.web_vehicle_smoke.run(browser_review=True)` passed and cleaned its exact fixtures. Browser verified desktop and 320/390px layouts, no horizontal overflow, long-title wrapping, dropdown right-edge alignment, ArrowDown focus and refresh feedback spanning the header. Restored viewport, signed out disposable account and closed test tab. Updated manual step 1; returned to Done pending user acceptance. Initial build command from a nested working directory selected legacy Node; rerun from repository root used configured Node 24 successfully. No application data changes, commit or push.
+  - 2026-09-19 — Claimed authorized refinement. Asked whether “and video” meant a recorded walkthrough; implementation proceeds independently of that clarification.
+  - 2026-09-19 — Added shared per-car menu, same-car photo anchor, left My cars navigation and read-only information card. Publication metadata now comes from the backend public queryset, with owner-only requirement messages; no lifecycle rules or database schema changed. Regenerated contracts. Type-checking caught the existing browser transport declaration omitting PUT; aligned it with the shared Transport type while preserving behavior.
+  - 2026-09-19 — Codex verification: `make test` passed 136 tests; `make web-check` passed TypeScript and 36 tests; `npm run build -- --webpack` in frontend/apps/web passed; `npm run test:http` passed account/owner/theme/privacy routes. OpenAPI validation passed without warnings; migration dry-run found no changes; Ruff check/format and git diff whitespace check passed.
+  - 2026-09-19 — Disposable real-proxy smoke passed existing vehicle/photo/availability flows and cleaned only its fixture accounts/cars/photo objects/audits. Browser verified single-car menu, pause/resume, refresh, photo fragment/focus, availability link, two-tab conflict recovery, ArrowDown/Escape focus, both themes, 390px/320px no horizontal overflow, read-only information card, and signed-out privacy. Restored Apple Inspired and viewport; closed test tabs.
+  - 2026-09-19 — Documentation: `docs/manage-car-menu.md` (10 steps), README, availability guide and AGENTS updated. Multiple-car URL scoping and conditional choices covered by unit tests; user manual acceptance remains pending. No commit/push or external deployment performed. Video clarification unanswered; no recording claimed.
+
+
 
 
 
@@ -387,6 +772,155 @@ This board is the persistent source of truth for project work. Every AI agent or
 
 ## Success — Completed tasks
 
+### MVP-006D — Compact result sorting dropdown
+
+- **Status:** Success
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-20
+- **Last updated:** 2026-09-26
+- **Progress:** 100% — verified and accepted
+- **Scope:** Results sort labels Recommended, Total price, Newest year; intrinsic dropdown width fitting the longest label plus padding/arrow. Preserve sorting values/behavior, accessible Sort by label, filters and search card.
+- **Acceptance:** Exact labels, compact unclipped control, unchanged sorting and passing frontend checks; user visual acceptance confirmed on 2026-09-26.
+- **Verification:** User confirmed UI manual testing and automated tests passed on 2026-09-26. This records user-reported acceptance; no new test run by Codex in this turn.
+- **Progress log:**
+  - 2026-09-20 — Reopened with user authorization to remove only the stray Markdown fence and `make test` text at search-screen.tsx lines 127–128, restoring the JSX closing expression. Rerun `make web-check` before returning to Done.
+  - 2026-09-20 — Removed only the stray text and restored `</>}`. Fresh `make web-check` passed TypeScript and all 45 tests; `git diff --check` passed. Returned to Done, with no other application changes.
+  - 2026-09-20 — Claimed the user-authorized label/width-only follow-up. No backend or data changes.
+  - 2026-09-20 — Applied the exact three labels and intrinsic select width; preserved option values, Sort by accessible label, handler, 44px height and search card. `make web-check` passed TypeScript and 45 tests; `git diff --check` passed. Browser confirmed labels/value mappings and 147.5px width (previously 192px on desktop); checked desktop screenshot and 390px viewport with no horizontal overflow. Reset viewport and closed only the test tab. Manual note added to `docs/vehicle-search.md`. No backend changes or deployment.
+
+### MVP-006C — Public car details and owner profile
+
+- **Status:** Success
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-20
+- **Last updated:** 2026-09-26
+- **Progress:** 100% — verified and accepted
+- **Authorization:** User approved implementing the details page first, then reservations separately.
+- **Scope:** Clickable search photos/titles/details links; public photo gallery; prominent disabled Make reservation button below photos; read-only pickup/return dates and backend-calculated total ETB costs; vehicle information; public owner profile and cars; preserve search context on return. Both existing themes and responsive accessibility. No reservations, payments or data migration.
+- **Acceptance criteria:**
+  - [x] Details/owner routes expose only public information and handle unavailable cars/dates.
+  - [x] Rental summary shares backend pricing/availability rules; dates are not editable here.
+  - [x] Search context, gallery, responsive layout and disabled reservation boundary verified.
+  - [x] Automated checks and manual instructions recorded.
+  - [x] User manual acceptance.
+- **Verification:** User confirmed UI manual testing and automated tests passed on 2026-09-26. This records user-reported acceptance; no new test run by Codex in this turn.
+- **Progress log:**
+  - 2026-09-20 — Codex `/root` claimed the authorized follow-up; read bundled Next.js server/client and dynamic-route documentation. Existing uncommitted project work and development inventory will be preserved. MVP-007 is not started.
+  - 2026-09-20 — Added server-rendered public `/cars/[id]` and `/owners/[id]`, gallery, disabled reservation CTA, read-only summary and whitelisted search navigation. Added public rental-summary GET sharing discovery's existing pricing/schedule evaluation; regenerated OpenAPI types. No migration or booking state changes. `make test` passed 162 tests; `make web-check` passed TypeScript and 45 tests; production webpack build passed. Initial build/HTTP invocations from the frontend working directory picked legacy Node 6; stopped that build and reran from the project-root Node 24 environment successfully. Corrected an HTTP assertion to compare query fields independent of serialization order. Manual guide: `docs/car-details.md`.
+  - 2026-09-20 — Final verification: Node 24 `cd frontend && npm run test:http` passed public SSR, both themes, summary/API consistency, unavailable-route UI and existing account/owner/theme regressions. `spectacular --validate --fail-on-warn` passed; Ruff format/check and `git diff --check` passed. Browser verified photo/title links in the same tab, thumbnail selection, public owner name/three public cars, no editable date fields, disabled reservation button, desktop layout and 390px no horizontal overflow with photos → CTA → summary → details. Filtered two-day with-driver search showed the same 2,300 ETB total on details; Back to results retained neighborhood, dates, SUV/max-total filters and price sort (four results). Reset viewport and closed only the temporary test tab. Full keyboard/zoom/theme interaction remains in the user's manual checklist. No sample-data mutation, external deployment, commit or push; removed only the npm debug log generated by the failed legacy-runtime check.
+
+### MVP-006 testing fixture — Search demo cars
+
+- **Status:** Success
+- **Accepted:** User confirmed all manual tests passed on 2026-09-20. Existing verification evidence below is historical, not a new test run.
+- **Owner:** Codex `/root`
+- **Started / completed:** 2026-09-20
+- **Progress:** 100%
+- **Authorization:** User supplied `/Users/me/Downloads/cars`, numbered test emails, 1,000–2,000 ETB daily prices, mostly with driver and mostly Zone 1.
+- **Result:** Three new test owners (`test1@test.com`, `test4@test.com`, `test5@test.com`), 11 approved/unpaused cars, 16 photos uploaded through the application into local SeaweedFS. Eight cars in Zone 1, two in Zone 2, one in Zone 3; six driver-only, two both, three self-drive-only. Default daily availability and zero promotion retained.
+- **Evidence:** Live Next-proxied search returned all 11 fixture cars for Any, eight With driver, five Without driver. All 16 public image URLs returned valid JPEG bytes. All three prior cars retained; existing test accounts and source files unchanged. Temporary setup credentials revoked; passwordless audit actor disabled and permissions removed. No outbound email, production deployment or application code changes.
+- **Handoff:** `docs/search-demo-data.md` records exact IDs, owner mapping, daily prices, grouping, synthetic specifications and later scoped cleanup guidance. Generated test-only password delivered in conversation, never committed. Small-car collages explicitly labeled generic; missing specifications are demo assumptions. Fixtures intentionally persist for manual testing.
+- **Progress log:** Claimed before seed. Preflight initially stopped on an overly narrow email-backend safety check before any writes; verified the project's custom backend is file-only and corrected the check. Seed then completed and public endpoints verified. Overall MVP manual acceptance remains pending.
+
+### MVP-006A UI — Add/Edit neighborhood dropdown
+
+- **Status:** Success
+- **Accepted:** User confirmed all manual tests passed on 2026-09-20. Existing verification evidence below is historical, not a new test run.
+- **Owner:** Codex `/root`
+- **Started / completed:** 2026-09-20
+- **Progress:** 100% of authorized UI portion
+- **Scope:** Both owner forms now use the search API's active neighborhood list. Existing saved text absent from the list is retained as a labeled current-location option for that car; new cars require an explicit choice. No guessed owner location, bulk database migration or backend contract change.
+- **Verification:** `make web-check` passed TypeScript and 42 tests, including active-choice mapping, empty-list handling and legacy-value preservation. `make web-build` passed. README manual My cars step 2 covers selecting, saving, reopening and retaining an older location. No new browser interaction test was run for this bounded change; user manual testing remains pending.
+- **Remaining parent scope:** Managed-ID writes, stable rename relationships and migration of existing free-text records are still on MVP-006A's backlog; this UI-only follow-up does not claim those are complete. Current API continues storing neighborhood names.
+- **Progress log:** User authorized both Add/Edit dropdowns before finishing manual testing. Implemented shared active-list loading and required dropdown, added preservation regression tests, verified, and moved UI portion to Done without changing existing data.
+
+### MVP-006 follow-up — Default neighborhood
+
+- **Status:** Success
+- **Accepted:** User confirmed all manual tests passed on 2026-09-20. Existing verification evidence below is historical, not a new test run.
+- **Owner:** Codex `/root`
+- **Started / completed:** 2026-09-20
+- **Progress:** 100%
+- **Scope:** Set existing active Bole (neighborhood 1) as the local search default. No application code, other neighborhood or ranking changes.
+- **Verification:** Validated and saved only `SearchPolicy.default_neighborhood` in a transaction; live web-proxied search options returned `defaults.neighborhood: 1` and the Bole choice. Refresh the landing page to load the new default. Overall MVP-006 user manual acceptance remains pending.
+
+### MVP-006 follow-up — Landing navigation
+
+- **Status:** Success
+- **Accepted:** User confirmed all manual tests passed on 2026-09-20. Existing verification evidence below is historical, not a new test run.
+- **Owner:** Codex `/root`
+- **Started / completed:** 2026-09-19
+- **Progress:** 100%
+- **Scope:** Removed only My cars from the landing page; My account, results navigation and other pages remain unchanged.
+- **Verification:** `make web-check` passed TypeScript and 41 tests; `cd frontend && npm run test:http` passed, including landing-link absence and unchanged My account/results navigation assertions.
+- **Progress log:** User authorized this limited follow-up; claimed Doing before editing, made the one-line conditional change, verified and returned to Done. Overall MVP-006 manual acceptance remains pending.
+
+### MVP-006 — Search and vehicle discovery
+
+- **Status:** Success
+- **Accepted:** User confirmed all manual tests passed on 2026-09-20. Existing verification evidence below is historical, not a new test run.
+- **Owner:** Codex `/root`
+- **Started / updated:** 2026-09-19
+- **Progress:** 100% — accepted
+- **Authorization:** User explicitly authorized implementation after search/results UI and ranking discussion. MVP-006A owner dropdown remains separate.
+- **Scope:** Public search and results in Apple Inspired/Teal themes, no map or sign-in requirement. Neighborhood dropdown; pickup date/time defaults to Ethiopia today + two days at 09:00; return defaults one day later and shares pickup time. Whole 24-hour periods. Filters: total ETB cost, category, driver Any/with/without, seats, transmission, fuel, condition and minimum model year. Stable pagination and Recommended/Lowest price/Newest model year sorts.
+- **Location administration:** Three internal numbered zones, never exposed to renters. Admin-managed neighborhoods with active default, one active default search neighborhood, rename/deactivate/reactivate and protected deletion while referenced. Existing listing free text preserved; owner dropdown and explicit migration remain MVP-006A. Transitional exact normalized-name lookup informs ranking without silently rewriting listings; unmatched names get the other/unknown score and are not excluded. Renaming a managed name can break a legacy free-text match until MVP-006A; documented explicitly.
+- **Ranking:** Backend-only 50% location, 35% total cost, 15% condition; admin-editable weights and read-only preview. Location scores same 100 / same zone 70 / other 30; condition Excellent 100 / Good 75 / Fair 50. Price score = cheapest qualifying total / car qualifying total × 100. Per-car admin bonus 0–30, default 0, only Recommended; no paid ads or automatic expiry. Any driver mode uses cheapest available qualifying option for filtering/ranking while displaying available option totals. All publication, availability and filters apply before ranking; no actual reservation enforcement claimed before MVP-007.
+- **Acceptance:**
+  - [x] Location/ranking/bonus admin controls with validation, protected deletion and read-only ranking preview.
+  - [x] Public API defaulting/filtering/ranking/availability/pagination, generated shared contracts and regression tests.
+  - [x] Responsive search/results/detail experience, functional filters, no maps or fabricated features; browser checks completed. Full user accessibility/visual acceptance remains in the manual checklist.
+  - [x] Documentation, automated verification and manual test instructions (`docs/vehicle-search.md`).
+  - [x] User manual acceptance — all manual tests passed, confirmed by user on 2026-09-20.
+- **Verification by Codex, 2026-09-19:**
+  - `make test`: 159 tests passed; final default-neighborhood/inactive-zone guard then verified by `python manage.py test vehicles.test_discovery` in Compose (19 passed).
+  - `make web-check`: TypeScript and 41 tests passed. `make web-build`: production build passed. `cd frontend && npm run test:http`: all public/account/owner/theme HTTP checks passed.
+  - Native `scripts.web_vehicle_smoke.run(browser_review=True)` through the real Next proxy: search totals/photos, auth/CSRF, availability, photo storage, review/pause/reapproval, conflicts, pagination and logout passed. Only its exact disposable accounts/cars/photos/audit events were cleaned; existing data preserved.
+  - Browser: desktop search/result card, loaded stored cover/detail images, category and seats filters, empty results, 320px layout without horizontal overflow/clipped dates, validation error focus and corrected-date resubmission, return time following pickup. Temporary viewport restored and agent-created tabs closed. Both themes also checked by HTTP/token contrast tests; user 200% zoom/keyboard/theme acceptance remains pending.
+  - Ruff, `git diff --check`, Django migration drift check and OpenAPI validation passed. Additive migration applied locally; no cloud deployment, reset, commit or push.
+- **Progress log:**
+  - 2026-09-19 — Claimed authorized implementation. Preserved dirty workspace and all existing user data. No implementation of MVP-006A, bookings or payments.
+  - 2026-09-19 — Added migration/API/admin, generated contracts and web search. Initial suite: 157 backend/41 frontend tests passed. Browser review found clipped dates at 320px; corrected by stacking date/time controls on small screens.
+  - 2026-09-19 — Added promotion permission/audit coverage and default-location guard, completed checks/docs, moved to Done. Next step is manual acceptance; MVP-006A is not started. Real neighborhoods/default remain administrator setup, not invented seed data.
+
+### MVP-005 — Define vehicle availability
+
+- **Status:** Success
+- **Owner:** Codex `/root`
+- **Started:** 2026-09-18
+- **Last updated:** 2026-09-19
+- **Progress:** 100% implementation and user acceptance complete
+- **Notes:** Host calendar, manual blocks, daily rental boundaries, and prevention of overlapping confirmed bookings.
+- **Confirmed decision (2026-09-18):** One rental day is 24 hours from pickup. Rentals use whole-day increments, with no half-day or hourly rentals. For example, Monday 10 a.m. to Tuesday 10 a.m. is one rental day. This clarifies rental duration, not owner calendar-block boundaries.
+- **Confirmed availability/channel (2026-09-18):** Cars are available by default, subject to existing listing publication requirements, owner blocks, pending reservation holds and confirmed bookings. Renters initiate rentals through the website. This does not cancel the planned mobile client.
+- **Confirmed owner controls (2026-09-18):** Available every day (default); available on selected weekdays (recurring, such as Saturday/Sunday); and block specific calendar dates as exceptions to either schedule. Blocked dates, pending reservation holds and confirmed bookings override the recurring schedule. Availability checking must cover the entire requested rental interval, not just the pickup date, and be shared by future search and booking operations.
+- **Confirmed timezone (2026-09-18):** Pickup, return, recurring weekdays and blocked dates use Ethiopia local time (`Africa/Addis_Ababa`), regardless of the renter's device timezone.
+- **Confirmed cost display (2026-09-18):** No money collection in the MVP. Display the rental duration and calculated rental cost in ETB, using the selected driver option's daily price and the number of whole 24-hour rental days. No payment gateway or checkout collection is authorized.
+- **Confirmed reservation holds (2026-09-18):** Admin approves or declines rental requests for the MVP; owner approval is a possible later feature. A submitted request immediately holds the requested rental interval while pending admin approval. Approval retains the reservation; decline releases it. Renter cancellation of a pending request releases its hold immediately. Owner/renter cancellation after approval is allowed within the deadlines in MVP-007, not after pickup. User expects prompt admin decisions. Overlapping requests must not bypass pending holds. Pending requests do not expire automatically under the current agreed MVP policy.
+- **Confirmed pickup and turnaround (2026-09-18, clarified):** Renter selects pickup time when reserving. Gap hours are a single admin-configurable setting applying to all cars, not a per-car owner setting or hard-coded duration. Initial agreed gap is 12 hours. For advance availability, next available time = scheduled return time + applicable gap hours. Late returns are handled manually by admin, not automatically rescheduled. Changes to global gap hours apply to new reservations while preserving existing reservations and their previously agreed gap; retain the applicable gap with each reservation. Rental pricing remains based on rental days, not a buffer fee.
+- **Confirmed schedule protection (2026-09-18):** Owners cannot block dates or change recurring availability in a way that conflicts with pending or approved reservations without first resolving those reservations. Preserve existing reservations; never silently cancel or invalidate them on a schedule edit.
+- **Confirmed return-time rules (2026-09-18):** Without-driver scheduled returns must be between 06:00 and 22:00 Ethiopia local time; no returns after 22:00 or before 06:00. With-driver rentals may return at any time. For either driver option, flag a scheduled return after 20:00 or before 06:00 as unusual for the approving admin; the warning does not override the without-driver restriction. Whole 24-hour rental increments imply the same time of day at pickup and return; explain invalid times rather than silently changing duration or price. Late returns are manually handled by admin.
+- **Confirmed owner UI (2026-09-18, clarified):** Add an Availability section in My cars offering Every day (default), Weekends only (Friday 18:00 through the end of Sunday, with driver-specific return limits), and Selected weekdays with weekday checkboxes, plus a calendar to block specific dates. Implementation was subsequently authorized below.
+- **Confirmed weekend window (2026-09-18):** Weekend availability begins Friday at 18:00 and ends at the end of Sunday (Monday 00:00), Ethiopia local time. With-driver returns may reach that end-of-Sunday boundary; without-driver weekend returns must be before Sunday 22:00 as specified by the user. This supersedes the earlier Saturday/Sunday-only example and requires time-aware weekend availability rather than whole-weekday checkboxes alone. Other without-driver return rules remain in force. Whole 24-hour rental increments remain agreed; the availability-window end does not itself extend a rental beyond its booked duration.
+- **Confirmed return verification (2026-09-18, clarified):** Admin calls to confirm return. Until checked, assume scheduled return and apply the reservation's gap; an unchecked return does not block renting or restart the gap. If admin confirms the car has NOT returned, block new reservations for that car and flag affected existing subsequent pending/approved reservations for admin cancellation. Do not automatically cancel those reservations. Distinguish unchecked, returned and confirmed-not-returned outcomes; this operational block is separate from owner schedule and listing approval/pause. When the car subsequently returns, admin records actual return time, resolves the non-return block, and recalculates next availability as actual return time plus that reservation's applicable gap hours, still subject to recurring availability, date blocks and other reservations. Do not revive canceled reservations automatically.
+- **Confirmed gap/schedule interaction (2026-09-18):** The preparation gap may extend outside the owner's recurring availability. Only the rental interval must fit that schedule; the gap still prevents another rental until it ends. A subsequent rental must independently fit the owner's schedule and avoid date blocks, reservations and applicable gaps. For example, a Sunday return may have a gap extending into Monday without making a weekend-only car rentable on Monday.
+- **Later booking discussion:** Pending requests whose pickup time has passed and admin handling of emergencies after cancellation deadlines remain for MVP-007. Booking lifecycle and return verification implementations remain MVP-007/MVP-010; their availability implications are recorded here. The later workflows remain deferred; availability implementation was authorized below.
+- **Authorization:** User explicitly authorized implementation on 2026-09-18. Implement availability foundation only: owner schedule/date-block UI and API, global admin gap setting, shared availability checks, tests and documentation. No real reservation lifecycle, search, notifications or return verification. Preserve earlier decisions as future integration requirements.
+- **Acceptance criteria:**
+  - [x] Owner can save every-day/weekend/selected-weekday availability and block/unblock dates with authorization, revision checks and audit history.
+  - [x] Backend handles Ethiopia time, whole 24-hour rentals, return restrictions, weekend boundaries and gap overlap rules.
+  - [x] Admin can edit one global gap setting, initially 12 hours, with stale-write protection.
+  - [x] Future occupied-interval/non-return integration interfaces tested without creating reservation workflows.
+  - [x] Web UI, shared generated contracts, migration, regression checks and manual documentation verified.
+  - [x] User manual acceptance — user confirmed completed testing includes MVP-005 on 2026-09-19.
+- **Progress log:**
+  - 2026-09-18 — Claimed authorized MVP-005 implementation. Actual reservations and return verification remain later-card integrations; existing development data will be preserved.
+  - 2026-09-18 — Added lazy-default owner schedules, date blocks, seeded global policy, revision/audit-protected API/admin, reusable Ethiopia-time evaluator and responsive owner UI. Initial regression suite passed 131 tests; frontend 31 tests passed. Real proxy checks passed; finishing final run after an additional schedule-protection boundary test.
+  - 2026-09-18 — Codex verification: `make test` passed 132 tests; `make web-check` passed TypeScript and 31 tests; `npm run build -- --webpack` in frontend/apps/web passed production build. Changed Python files passed Ruff. Migration dry-run reported no changes and OpenAPI validation passed; migration 0003 applied locally and generated contracts refreshed.
+  - 2026-09-18 — Real Next→Django smoke (`scripts.web_vehicle_smoke.run(browser_review=True)`) passed availability persistence/preview, CSRF, owner isolation, stale revisions and existing vehicle/photo flows. Browser verified weekend/date-block saves and reload persistence; 390px viewport had no horizontal overflow. Native datetime-local filling was unreliable in browser automation: picker interaction and full theme/keyboard checks remain for user acceptance; API/proxy preview checks passed. Disposable fixtures were cleaned; existing data preserved.
+  - 2026-09-18 — Moved to Done, not Success. Manual guide: `docs/vehicle-availability.md` (11 steps); entry: My cars → Manage car → Availability. No actual reservations/search/return workflows or external deployment introduced.
+  - 2026-09-19 — User confirmed completed manual testing includes MVP-005. Recorded user acceptance and moved this card to Success / Completed tasks. No new test run or application changes in this status update. Search, reservation lifecycle and return verification remain separate tasks.
+
 ### MVP-016 — Admin queue for unreviewed vehicle photos
 
 - **Status:** Success
@@ -544,32 +1078,32 @@ This board is the persistent source of truth for project work. Every AI agent or
 These are provisional MVP components. They must be discussed and refined before being moved to **Ready**.
 
 
-### MVP-006 — Define search and vehicle discovery
 
-- **Status:** Backlog
+### MVP-006A — Owner neighborhood dropdown
+
+- **Status:** Backlog — remaining managed-reference migration; UI portion tracked below
 - **Owner:** Unassigned
-- **Progress:** 0%
-- **Notes:** Location and date search, approved/available inventory, minimal filters, sorting, pagination, and address privacy.
-- **Confirmed neighborhood preference (2026-09-18):** Renter can select a preferred neighborhood during the search/reservation journey. Prioritize cars in that neighborhood, then nearby neighborhoods, while preserving availability filtering. This is a ranking preference, not an agreed exclusion of cars elsewhere. Current listing neighborhoods are free text, so actual proximity cannot be inferred reliably from names alone. Discuss a managed neighborhood list with nearby-area ordering versus geographic coordinates before implementation; do not invent distances, silently migrate owner-entered locations or implement search under MVP-005.
-- **Confirmed ranking (2026-09-18):** Filter eligible inventory first using publication/availability, selected driver option, and renter-selected seats/category/price requirements. Default Recommended order: neighborhood match/proximity, then lower total rental cost for the selected duration and driver option, then better stated condition when location and cost tie, then a stable deterministic tie-breaker. Offer Recommended, Lowest price and Newest model year sorting. Keep ranking transparent; no AI scoring or invented quality/reliability metrics. Ratings, owner cancellation rate and successful-rental history may inform a later ranking once real data exists. User accepted this ranking proposal; neighborhood proximity data/method remains unresolved and is not authorized by this acceptance. Planning only; no search implementation yet.
+- **Progress:** UI portion Success; managed-reference migration not started
+- **Depends on:** MVP-006 admin-managed zones/neighborhoods and renter search dropdown; user authorized this UI change before completing MVP-006 manual testing.
+- **Sequence:** Complete before launch. User authorized the owner dropdown UI before finishing MVP-006 testing; that portion is Done. Storage/API reference migration still needs an agreed transition plan.
+- **Scope:** Replace neighborhood free-text entry in owner add/edit car forms with a dropdown using the same managed neighborhood list as renter search. Do not create a separate owner list.
+- **Location rules:** New neighborhoods are active by default. Admin can rename, activate or deactivate them. Inactive neighborhoods cannot be newly selected; existing car references remain valid. Deletion always checks references and is allowed only when unused, regardless of how long a neighborhood has been inactive.
+- **Migration planning:** Resolve existing free-text car locations before launch without guessing matches, deleting cars or losing their original location data. Exact transition procedure remains to be agreed before implementation.
+- **Acceptance criteria:**
+  - [x] Owner add/edit forms use the same active neighborhood choice list as renter search (UI portion).
+  - [ ] New selections respect active status; existing references survive deactivation/renaming.
+  - [ ] Existing free-text locations are handled through an explicitly agreed migration process.
+  - [ ] API validation, frontend tests and user manual acceptance recorded before launch.
+- **Progress log:**
+  - 2026-09-19 — User named the agreed post-MVP-006, pre-launch owner dropdown requirement MVP-006A. Recorded planning only; no implementation authorized or performed.
+  - 2026-09-20 — User authorized dropdowns in Add and Edit car. Completed bounded UI portion with 42 frontend tests and production build passing; see Done card. Bulk managed-reference migration remains a separately agreed pre-launch step; no guessing or rewriting existing locations.
 
-### MVP-007 — Define booking lifecycle and business rules
+### MVP-007 — Earlier booking decisions (implementation card in Done)
 
-- **Status:** Backlog
-- **Owner:** Unassigned
-- **Progress:** 0%
-- **Notes:** Request, accept, decline, expire, cancel, start, complete, and enforce valid transitions in the backend.
+- **Status:** Superseded planning notes; see the authorized Doing card below.
 - **Confirmed decision (2026-09-18):** Admin approval/decline for MVP; owner approval may be introduced later. Pending requests immediately block their rental intervals. Approval keeps dates reserved; decline releases them. Renters may cancel their own pending requests, immediately releasing the held interval. User expects quick admin decisions. Reject overlapping requests against both pending and approved reservations, including concurrent submissions, and account for the admin-configurable global post-return gap in MVP-005 (initially 12 hours). Pending requests do not expire automatically; handling requests still pending after scheduled pickup remains to be discussed. Renter chooses pickup time when reserving.
 - **Confirmed cancellation policy / Terms of Service requirement (2026-09-18, clarified):** Owners may cancel only at least three hours before scheduled pickup/delivery (the exact three-hour cutoff is allowed). Renters may cancel any time strictly before scheduled pickup, including after approval. Neither may use cancellation after the rental starts. Example: pickup tomorrow at 12:00 noon Ethiopia local time means owner cancellation through 09:00 inclusive; renter cancellation before 12:00, not at or after 12:00. This replaces the earlier “at any time” wording. Include these deadlines in the future Terms of Service; no Terms page or application behavior is implemented by this planning update. Handling owner emergencies inside the three-hour window remains to be discussed; no admin exception is assumed.
 - **Confirmed cancellation history (2026-09-18):** Retain canceled reservation records, including reservation identifier, canceling actor/role (renter or owner) and cancellation time, in a list for admin review. Do not delete the reservation when canceled. Admin review is after cancellation, not permission to cancel. Whether review needs an explicit reviewed marker remains to be clarified.
-
-### MVP-008 — Decide MVP payments and pricing
-
-- **Status:** Backlog
-- **Owner:** Unassigned
-- **Progress:** 0%
-- **Confirmed decision (2026-09-18):** No money collection in the MVP; display rental duration and calculated ETB cost only. Do not implement a payment gateway, card collection or simulated payment flow. Payment arrangements outside the platform have not been specified.
-- **Notes:** Refine cost-display and booking price-snapshot rules with the booking plan. No fees, deposits, refunds or external payment workflow have been authorized.
 
 ### MVP-009 — Define notifications
 
@@ -623,6 +1157,24 @@ These are provisional MVP components. They must be discussed and refined before 
 - **Depends on:** MVP-001
 - **Notes:** Select manifests or Helm after the production container is verified. Cover registry images, configuration, secrets, migration jobs, probes, scaling, rollout, and rollback without provider-specific assumptions.
 
+### MVP-017 — Edit account information and manage passwords
+
+- **Status:** Backlog
+- **Owner:** Unassigned
+- **Progress:** 0%
+- **Last updated:** 2026-09-19
+- **Authorization:** User requested a future task only. Discuss remaining choices and obtain implementation approval before moving to Doing.
+- **Scope:** Add account editing from My Account: update name, add/change phone and optional WhatsApp details, set up a password if none exists, and change an existing password. Reuse the existing account API and password-setup flow where appropriate; add backend support only where needed. Mobile and web must share the same backend rules.
+- **Preserve agreed behavior:** Country-code dropdown plus free-form phone input, stored together as a string. Retain permissive validation, optional phone at registration, required phone before renting, conditional WhatsApp behavior, and no SMS verification. Contact details remain private. Preserve the current four-character customer password minimum and other validators; staff/admin policy is unchanged.
+- **Discuss before implementation:** Password-change confirmation (current password and/or verified email proof), handling accounts that sign in by email without a password, and whether password changes revoke other device sessions. Email-address changes and dedicated forgotten-password reset are not automatically included; define verification/recovery separately if requested. No generic edits to account state, verification or permissions.
+- **Proposed acceptance criteria:**
+  - [ ] Users can edit only their own permitted account information, with prefilled fields, save/cancel, useful errors and persisted changes after reload.
+  - [ ] Users without passwords can set one; users with passwords can change it through the agreed confirmation flow.
+  - [ ] Existing phone/WhatsApp rules, private contact handling, authentication and CSRF protections remain intact.
+  - [ ] Both themes, phone-sized layouts, keyboard access and automated/manual tests cover editing and password flows.
+- **Progress log:**
+  - 2026-09-19 — Codex `/root` recorded the requested future account-editing task. Planning only; no application changes or tests run.
+
 ---
 
 ## Ready
@@ -631,7 +1183,7 @@ No ready cards.
 
 ## Doing
 
-No cards in progress.
+No cards in Doing.
 
 ## Blocked
 
@@ -639,4 +1191,4 @@ No blocked cards.
 
 ## Undone
 
-No cards in Undone. MVP-005 is in Done awaiting user manual acceptance.
+No cards in Undone. MVP-005 is in Success after user manual acceptance.

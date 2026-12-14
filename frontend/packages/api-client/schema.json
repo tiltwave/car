@@ -551,6 +551,158 @@
                 }
             }
         },
+        "/api/v1/reservations/": {
+            "get": {
+                "operationId": "reservations_list",
+                "tags": [
+                    "reservations"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReservationList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "reservations_create",
+                "tags": [
+                    "reservations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reservation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/reservations/{id}/": {
+            "get": {
+                "operationId": "reservations_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reservations"
+                ],
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reservation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/reservations/{id}/cancel/": {
+            "post": {
+                "operationId": "reservations_cancel_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reservations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Cancel"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "mobileBearer": []
+                    },
+                    {
+                        "accountCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reservation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/vehicles/": {
             "get": {
                 "operationId": "vehicles_list",
@@ -655,6 +807,80 @@
                                 "schema": {
                                     "type": "string",
                                     "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/{listing_id}/rental-summary/": {
+            "get": {
+                "operationId": "vehicles_rental_summary_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "driver",
+                        "schema": {
+                            "enum": [
+                                "any",
+                                "with_driver",
+                                "without_driver"
+                            ],
+                            "type": "string",
+                            "default": "any",
+                            "minLength": 1
+                        },
+                        "description": "* `any` - any\n* `with_driver` - with_driver\n* `without_driver` - without_driver"
+                    },
+                    {
+                        "in": "path",
+                        "name": "listing_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "pickup_date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "pickup_time",
+                        "schema": {
+                            "type": "string",
+                            "format": "time",
+                            "default": "09:00:00"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "return_date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RentalSummary"
                                 }
                             }
                         },
@@ -1439,6 +1665,202 @@
                 }
             }
         },
+        "/api/v1/vehicles/search/": {
+            "get": {
+                "operationId": "vehicles_search_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "categories",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "conditions",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "driver",
+                        "schema": {
+                            "enum": [
+                                "any",
+                                "with_driver",
+                                "without_driver"
+                            ],
+                            "type": "string",
+                            "default": "any",
+                            "minLength": 1
+                        },
+                        "description": "* `any` - any\n* `with_driver` - with_driver\n* `without_driver` - without_driver"
+                    },
+                    {
+                        "in": "query",
+                        "name": "fuel_types",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "max_total",
+                        "schema": {
+                            "type": "string",
+                            "format": "decimal",
+                            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "min_seats",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 99,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "min_total",
+                        "schema": {
+                            "type": "string",
+                            "format": "decimal",
+                            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "min_year",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 9999,
+                            "minimum": 1886
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "neighborhood",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "pickup_date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "pickup_time",
+                        "schema": {
+                            "type": "string",
+                            "format": "time",
+                            "default": "09:00:00"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "return_date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort",
+                        "schema": {
+                            "enum": [
+                                "recommended",
+                                "price",
+                                "newest"
+                            ],
+                            "type": "string",
+                            "default": "recommended",
+                            "minLength": 1
+                        },
+                        "description": "* `recommended` - recommended\n* `price` - price\n* `newest` - newest"
+                    },
+                    {
+                        "in": "query",
+                        "name": "transmission",
+                        "schema": {
+                            "enum": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `manual` - Manual\n* `automatic` - Automatic"
+                    }
+                ],
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/vehicles/search/options/": {
+            "get": {
+                "operationId": "vehicles_search_options_retrieve",
+                "tags": [
+                    "vehicles"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/vehicles/suggested-prices/": {
             "post": {
                 "operationId": "vehicles_suggested_prices_create",
@@ -1608,6 +2030,33 @@
                     "weekdays"
                 ]
             },
+            "Cancel": {
+                "type": "object",
+                "properties": {
+                    "account_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "reason_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "explanation": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "account_id",
+                    "reason_id",
+                    "revision"
+                ]
+            },
             "CategoryEnum": {
                 "enum": [
                     "economy",
@@ -1660,10 +2109,11 @@
             "ConditionEnum": {
                 "enum": [
                     "excellent",
-                    "good"
+                    "good",
+                    "fair"
                 ],
                 "type": "string",
-                "description": "* `excellent` - Excellent\n* `good` - Good / serviceable"
+                "description": "* `excellent` - Excellent\n* `good` - Good\n* `fair` - Fair"
             },
             "Confirmation": {
                 "type": "object",
@@ -1886,6 +2336,21 @@
                 "type": "string",
                 "description": "* `every_day` - Every day\n* `weekends` - Weekends only\n* `selected_days` - Selected weekdays"
             },
+            "NeighborhoodChoice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
             "OwnerAvailability": {
                 "type": "object",
                 "properties": {
@@ -2041,7 +2506,7 @@
                     "status": {
                         "allOf": [
                             {
-                                "$ref": "#/components/schemas/StatusEnum"
+                                "$ref": "#/components/schemas/OwnerListingStatusEnum"
                             }
                         ],
                         "readOnly": true
@@ -2071,6 +2536,14 @@
                     "required_photo_count": {
                         "type": "integer",
                         "readOnly": true
+                    },
+                    "publication": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicationInfo"
+                            }
+                        ],
+                        "readOnly": true
                     }
                 },
                 "required": [
@@ -2092,6 +2565,7 @@
                     "photos",
                     "price_with_driver",
                     "price_without_driver",
+                    "publication",
                     "required_photo_count",
                     "review_note",
                     "revision",
@@ -2100,6 +2574,17 @@
                     "transmission",
                     "updated_at"
                 ]
+            },
+            "OwnerListingStatusEnum": {
+                "enum": [
+                    "draft",
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "suspended"
+                ],
+                "type": "string",
+                "description": "* `draft` - Draft\n* `pending` - Pending admin review\n* `approved` - Approved\n* `rejected` - Rejected\n* `suspended` - Suspended"
             },
             "OwnerPhoto": {
                 "type": "object",
@@ -2411,6 +2896,15 @@
                     "revision"
                 ]
             },
+            "PickupStateEnum": {
+                "enum": [
+                    "unknown",
+                    "collected",
+                    "not_collected"
+                ],
+                "type": "string",
+                "description": "* `unknown` - Not verified\n* `collected` - Collected\n* `not_collected` - Not picked up"
+            },
             "Profile": {
                 "type": "object",
                 "properties": {
@@ -2618,6 +3112,24 @@
                     "name"
                 ]
             },
+            "PublicationInfo": {
+                "type": "object",
+                "properties": {
+                    "is_public": {
+                        "type": "boolean"
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "is_public",
+                    "requirements"
+                ]
+            },
             "PurposeEnum": {
                 "enum": [
                     "verify",
@@ -2626,6 +3138,23 @@
                 ],
                 "type": "string",
                 "description": "* `verify` - verify\n* `login` - login\n* `reactivate` - reactivate"
+            },
+            "Reason": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "text": {
+                        "type": "string",
+                        "maxLength": 160
+                    }
+                },
+                "required": [
+                    "id",
+                    "text"
+                ]
             },
             "Redeem": {
                 "type": "object",
@@ -2695,6 +3224,390 @@
                     "name"
                 ]
             },
+            "RentalSummary": {
+                "type": "object",
+                "properties": {
+                    "rental": {
+                        "$ref": "#/components/schemas/ResolvedRental"
+                    },
+                    "total_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "total_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "reservation_checks_integrated": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "available",
+                    "rental",
+                    "reservation_checks_integrated",
+                    "total_with_driver",
+                    "total_without_driver"
+                ]
+            },
+            "Request": {
+                "type": "object",
+                "properties": {
+                    "account_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Account that reviewed the request; rejects an intervening account switch."
+                    },
+                    "listing_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "request_key": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "pickup_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "pickup_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "return_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "with_driver": {
+                        "type": "boolean"
+                    },
+                    "expected_total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "pickup_instructions": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 2000
+                    },
+                    "return_instructions": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "account_id",
+                    "expected_total",
+                    "listing_id",
+                    "pickup_date",
+                    "pickup_time",
+                    "request_key",
+                    "return_date",
+                    "with_driver"
+                ]
+            },
+            "Reservation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "number": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "listing_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "car_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "renter_name": {
+                        "type": "string"
+                    },
+                    "owner_name": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "return_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "days": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "with_driver": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReservationStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "revision": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "pickup_instructions": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "return_instructions": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "confirmed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "pickup_state": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PickupStateEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "actual_return_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "return_verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "canceled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "canceled_role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "cancellation_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "cancellation_explanation": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "seen_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "can_cancel": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "cancellation_reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reason"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "actual_return_at",
+                    "can_cancel",
+                    "canceled_at",
+                    "canceled_role",
+                    "cancellation_explanation",
+                    "cancellation_reason",
+                    "cancellation_reasons",
+                    "car_name",
+                    "confirmed_at",
+                    "created_at",
+                    "days",
+                    "id",
+                    "listing_id",
+                    "number",
+                    "owner_name",
+                    "pickup_at",
+                    "pickup_instructions",
+                    "pickup_state",
+                    "renter_name",
+                    "return_at",
+                    "return_instructions",
+                    "return_verified_at",
+                    "revision",
+                    "role",
+                    "seen_at",
+                    "status",
+                    "total",
+                    "with_driver"
+                ]
+            },
+            "ReservationList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reservation"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "next",
+                    "previous",
+                    "results"
+                ]
+            },
+            "ReservationStatusEnum": {
+                "enum": [
+                    "pending",
+                    "approved",
+                    "declined",
+                    "canceled",
+                    "completed"
+                ],
+                "type": "string",
+                "description": "* `pending` - Pending admin approval\n* `approved` - Approved\n* `declined` - Declined\n* `canceled` - Canceled\n* `completed` - Completed"
+            },
+            "ResolvedRental": {
+                "type": "object",
+                "properties": {
+                    "pickup_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "pickup_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "return_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "return_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "driver": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "days",
+                    "driver",
+                    "pickup_date",
+                    "pickup_time",
+                    "return_date",
+                    "return_time"
+                ]
+            },
+            "ResolvedSearch": {
+                "type": "object",
+                "properties": {
+                    "pickup_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "pickup_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "return_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "return_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "driver": {
+                        "type": "string"
+                    },
+                    "neighborhood": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "sort": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "days",
+                    "driver",
+                    "neighborhood",
+                    "pickup_date",
+                    "pickup_time",
+                    "return_date",
+                    "return_time",
+                    "sort"
+                ]
+            },
             "Revision": {
                 "type": "object",
                 "properties": {
@@ -2707,6 +3620,133 @@
                     "revision"
                 ]
             },
+            "SearchItem": {
+                "type": "object",
+                "properties": {
+                    "car": {
+                        "$ref": "#/components/schemas/PublicListing"
+                    },
+                    "total_without_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "total_with_driver": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "ranking_total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "location_match": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "car",
+                    "location_match",
+                    "ranking_total",
+                    "total_with_driver",
+                    "total_without_driver"
+                ]
+            },
+            "SearchOptions": {
+                "type": "object",
+                "properties": {
+                    "photo_policy": {
+                        "$ref": "#/components/schemas/PhotoPolicy"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "conditions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "transmissions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "fuel_types": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "newer_max_age_years": {
+                        "type": "integer"
+                    },
+                    "neighborhoods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NeighborhoodChoice"
+                        }
+                    },
+                    "defaults": {
+                        "$ref": "#/components/schemas/ResolvedSearch"
+                    }
+                },
+                "required": [
+                    "categories",
+                    "conditions",
+                    "currency",
+                    "defaults",
+                    "fuel_types",
+                    "neighborhoods",
+                    "newer_max_age_years",
+                    "photo_policy",
+                    "transmissions"
+                ]
+            },
+            "SearchResult": {
+                "type": "object",
+                "properties": {
+                    "search": {
+                        "$ref": "#/components/schemas/ResolvedSearch"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "page_size": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchItem"
+                        }
+                    },
+                    "reservation_checks_integrated": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "count",
+                    "page",
+                    "page_size",
+                    "reservation_checks_integrated",
+                    "results",
+                    "search"
+                ]
+            },
             "StateEnum": {
                 "enum": [
                     "active",
@@ -2715,17 +3755,6 @@
                 ],
                 "type": "string",
                 "description": "* `active` - Active\n* `deactivated` - Self-deactivated\n* `suspended` - Admin-suspended"
-            },
-            "StatusEnum": {
-                "enum": [
-                    "draft",
-                    "pending",
-                    "approved",
-                    "rejected",
-                    "suspended"
-                ],
-                "type": "string",
-                "description": "* `draft` - Draft\n* `pending` - Pending admin review\n* `approved` - Approved\n* `rejected` - Rejected\n* `suspended` - Suspended"
             },
             "Suggestion": {
                 "type": "object",

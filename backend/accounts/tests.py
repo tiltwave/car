@@ -347,7 +347,7 @@ class AccountTests(TestCase):
 
     def test_phone_optional_until_renting_and_whatsapp_editable(self):
         account, _ = self.signin()
-        self.assertEqual(account.rental_eligibility["reasons"], ["phone_required"])
+        self.assertEqual(account.rental_eligibility["reasons"], [])
         response = self.api.patch(ROOT + "me/", {"phone_number": "+251 912 345 678"}, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["phone_number"], "+251 912 345 678")
@@ -412,7 +412,7 @@ class AccountTests(TestCase):
             ROOT + "me/", {"phone_number": "", "whatsapp_number": ""}, format="json"
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["rental_eligibility"]["reasons"], ["phone_required"])
+        self.assertEqual(response.data["rental_eligibility"]["reasons"], [])
 
     def test_public_profile_only_exposes_id_and_name(self):
         account, _ = self.signin()

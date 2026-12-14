@@ -242,7 +242,7 @@ class AvailabilityAPITests(TestCase):
         self.assertTrue(response.data["available"])
         self.assertEqual(response.data["return_at"], "2030-01-06T18:00:00+03:00")
         self.assertEqual(response.data["gap_ends_at"], "2030-01-07T06:00:00+03:00")
-        self.assertFalse(response.data["reservation_checks_integrated"])
+        self.assertTrue(response.data["reservation_checks_integrated"])
         self.assertEqual(self.car.events.count(), events)
         for value in ("2030-01-04T18:00:00", "invalid"):
             self.assertEqual(

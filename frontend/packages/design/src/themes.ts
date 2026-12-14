@@ -24,6 +24,10 @@ export type Theme = {
     successSurface: string;
     error: string;
     errorSurface: string;
+    warning: string;
+    warningSurface: string;
+    info: string;
+    infoSurface: string;
   };
   /** Unitless values can be used directly by React Native. Web adapters add px. */
   radius: { button: number; card: number; input: number };
@@ -57,6 +61,10 @@ export const themes = {
       successSurface: "#EEF7F0",
       error: "#B42318",
       errorSurface: "#FFF1F0",
+      warning: "#854D0E",
+      warningSurface: "#FFFBEB",
+      info: "#0055AA",
+      infoSurface: "#EFF6FF",
     },
     radius: { button: 980, card: 24, input: 12 },
   },
@@ -85,6 +93,10 @@ export const themes = {
       successSurface: "#F0FDF4",
       error: "#B42318",
       errorSurface: "#FFF1F0",
+      warning: "#854D0E",
+      warningSurface: "#FFFBEB",
+      info: "#115E59",
+      infoSurface: "#F0FDFA",
     },
     radius: { button: 12, card: 16, input: 10 },
   },

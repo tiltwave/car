@@ -12,6 +12,7 @@ export type Transport = <T>(path: string, method: "GET" | "POST" | "PATCH" | "PU
 
 export function createAccountApi(request: Transport) {
   return {
+    publicProfile: (id: string) => request<Schemas["PublicProfile"]>(`profiles/${encodeURIComponent(id)}/`, "GET"),
     register: (data: Registration) => request<ChallengeResult>("register/", "POST", data),
     requestEmail: (email: string) => request<ChallengeResult>("email/request/", "POST", { email }),
     redeem: (data: Redemption) => request<LoginResult>("email/redeem/", "POST", data),

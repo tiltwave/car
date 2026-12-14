@@ -143,9 +143,40 @@ class PublicListingSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class PublicationInfoSerializer(serializers.Serializer):
+    is_public = serializers.BooleanField()
+    requirements = serializers.ListField(child=serializers.CharField())
+
+
 class OwnerListingSerializer(PublicListingSerializer):
     photos = OwnerPhotoSerializer(many=True, read_only=True)
     required_photo_count = serializers.SerializerMethodField()
+    publication = serializers.SerializerMethodField()
+
+    @extend_schema_field(PublicationInfoSerializer)
+    def get_publication(self, obj):
+        # Visibility always uses the same queryset as public browsing, not a client rule.
+        requirements = []
+        if obj.status != VehicleListing.Status.APPROVED:
+            requirements.append("Admin approval is required.")
+        if obj.is_paused:
+            requirements.append("Resume the listing after it is approved.")
+        if obj.photos.count() < settings.VEHICLE_PHOTO_MIN_COUNT:
+            requirements.append(f"At least {settings.VEHICLE_PHOTO_MIN_COUNT} photo(s) required.")
+        for offered, price, label in (
+            (obj.offers_without_driver, obj.price_without_driver, "without a driver"),
+            (obj.offers_with_driver, obj.price_with_driver, "with a driver"),
+        ):
+            if offered and (price is None or price <= 0):
+                requirements.append(f"A positive daily price {label} is required.")
+        if not obj.owner.email_verified:
+            requirements.append("Verify your email address.")
+        if obj.owner.state != "active" or not obj.owner.user.is_active:
+            requirements.append("An active owner account is required.")
+        return {
+            "is_public": VehicleListing.objects.public().filter(pk=obj.pk).exists(),
+            "requirements": requirements,
+        }
 
     def get_required_photo_count(self, obj) -> int:
         return settings.VEHICLE_PHOTO_MIN_COUNT
@@ -160,6 +191,7 @@ class OwnerListingSerializer(PublicListingSerializer):
             "created_at",
             "updated_at",
             "required_photo_count",
+            "publication",
         ]
         read_only_fields = fields
 

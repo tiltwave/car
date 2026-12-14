@@ -5,17 +5,7 @@ import { Card } from "./ui";
 export function AuthShell({ title, eyebrow, description, children }: {
   title: string; eyebrow?: string; description?: string; children: ReactNode;
 }) {
-  return <div className="flex min-h-svh flex-col bg-band">
-    <header className="border-b border-border bg-canvas">
-      <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <Link href="/sign-in" className="flex min-h-11 items-center gap-3 text-lg font-semibold tracking-tight">
-          <svg aria-hidden="true" viewBox="0 0 32 32" className="h-8 w-8 text-primary" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="m6 13 3-7h14l3 7M5 13h22v11H5zM9 24v3m14-3v3M8 18h4m8 0h4" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>Car Sharing
-        </Link>
-        <Link href="/sign-in" className="button button-quiet text-sm">Sign in</Link>
-      </nav>
-    </header>
+  return <div className="flex flex-1 flex-col bg-band">
     <main id="main" className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
       <Card className="w-full max-w-lg border border-border">
         {eyebrow && <p className="mb-3 text-xs font-semibold tracking-widest text-muted uppercase">{eyebrow}</p>}

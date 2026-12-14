@@ -53,7 +53,7 @@ export function useOwnerResource<T>(loader: () => Promise<T>, refreshOnFocus = t
     window.addEventListener("focus", onFocus); window.addEventListener("pageshow", onFocus);
     return () => { ++sequence.current; window.removeEventListener("focus", onFocus); window.removeEventListener("pageshow", onFocus); };
   }, [reload, refreshOnFocus, fail]);
-  const setData = (value: T) => { ++sequence.current; setValue(value); setError(null); setLoading(false); };
+  const setData = (value: T | ((previous: T | null) => T | null)) => { ++sequence.current; setValue(value); setError(null); setLoading(false); };
   return { data, accountId, error, loading, reload, setData, fail };
 }
 

@@ -18,7 +18,8 @@ class Category(models.TextChoices):
 
 class Condition(models.TextChoices):
     EXCELLENT = "excellent", "Excellent"
-    GOOD = "good", "Good / serviceable"
+    GOOD = "good", "Good"
+    FAIR = "fair", "Fair"
 
 
 class AgeBand(models.TextChoices):
@@ -95,6 +96,14 @@ class VehicleListing(models.Model):
     fuel_type = models.CharField(max_length=12, choices=FuelType)
     city = models.CharField(max_length=100)
     neighborhood = models.CharField(max_length=150)
+    managed_neighborhood = models.ForeignKey(
+        "Neighborhood",
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.PROTECT,
+        related_name="listings",
+    )
     offers_without_driver = models.BooleanField(default=True)
     offers_with_driver = models.BooleanField(default=False)
     price_without_driver = price_field(null=True, blank=True)
@@ -160,6 +169,110 @@ class VehicleListing(models.Model):
                 errors[f"price_{option}"] = "A price is required before approval."
         if errors:
             raise ValidationError(errors)
+
+
+class Zone(models.Model):
+    """Internal numbered grouping, never a public location label."""
+
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"Zone {self.pk}"
+
+
+class Neighborhood(models.Model):
+    name = models.CharField(max_length=150)
+    city = models.CharField(max_length=100, default="Addis Ababa")
+    zone = models.ForeignKey(Zone, on_delete=models.PROTECT, related_name="neighborhoods")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                models.functions.Lower(models.functions.Trim("city")),
+                models.functions.Lower(models.functions.Trim("name")),
+                name="vehicle_unique_neighborhood_name",
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        self.name = self.name.strip()
+        self.city = self.city.strip()
+        if self.city != "Addis Ababa":
+            raise ValidationError({"city": "Only Addis Ababa is supported for now."})
+        if (
+            self.pk
+            and SearchPolicy.objects.filter(default_neighborhood=self).exists()
+            and (not self.is_active or (self.zone_id and not self.zone.is_active))
+        ):
+            raise ValidationError(
+                "Choose another default neighborhood before deactivating this one "
+                "or moving it to an inactive zone."
+            )
+
+
+class SearchPolicy(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    default_neighborhood = models.ForeignKey(
+        Neighborhood,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="default_for_search",
+    )
+    location_weight = models.PositiveSmallIntegerField(
+        default=50, validators=[MaxValueValidator(100)]
+    )
+    price_weight = models.PositiveSmallIntegerField(default=35, validators=[MaxValueValidator(100)])
+    condition_weight = models.PositiveSmallIntegerField(
+        default=15, validators=[MaxValueValidator(100)]
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(pk=1), name="vehicle_single_search_policy"),
+            models.CheckConstraint(
+                condition=Q(
+                    location_weight=100 - models.F("price_weight") - models.F("condition_weight")
+                ),
+                name="vehicle_ranking_weights_sum_100",
+            ),
+        ]
+        verbose_name_plural = "search policy"
+
+    def __str__(self):
+        return "Search defaults and ranking"
+
+    def clean(self):
+        if self.location_weight + self.price_weight + self.condition_weight != 100:
+            raise ValidationError("Ranking weights must add up to 100.")
+        if self.default_neighborhood_id and (
+            not self.default_neighborhood.is_active or not self.default_neighborhood.zone.is_active
+        ):
+            raise ValidationError(
+                {"default_neighborhood": "Choose an active neighborhood in an active zone."}
+            )
+
+
+class ListingPromotion(models.Model):
+    listing = models.OneToOneField(
+        VehicleListing, on_delete=models.PROTECT, related_name="promotion"
+    )
+    bonus = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(30)])
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(bonus__lte=30), name="vehicle_promotion_max_30")
+        ]
+        verbose_name = "car promotion bonus"
+        verbose_name_plural = "car promotion bonuses"
+
+    def __str__(self):
+        return str(self.listing)
 
 
 class PhotoObject(models.Model):

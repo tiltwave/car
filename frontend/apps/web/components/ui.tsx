@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, Ref } from "react";
 
 export function Button({ variant = "primary", className = "", type = "button", ...props }:
-  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet" }
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet"; ref?: Ref<HTMLButtonElement> }
 ) {
   return <button type={type} className={`button button-${variant} ${className}`} {...props} />;
 }
@@ -16,8 +16,8 @@ export function SelectField({ label, error, id, children, ...props }:
   </div>;
 }
 
-export function Card({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-card bg-card p-6 sm:p-8 ${className}`} {...props} />;
+export function Card({ className = "", compact = false, ...props }: HTMLAttributes<HTMLDivElement> & { compact?: boolean }) {
+  return <div className={`rounded-card bg-card ${compact ? "p-4 sm:p-5" : "p-6 sm:p-8"} ${className}`} {...props} />;
 }
 
 export function TextField({ label, hint, error, id, className = "", ...props }:

@@ -18,13 +18,6 @@ export default function ThemePreview() {
 
   return (
     <>
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
-          <a href="#main" className="text-xl font-semibold tracking-tight">Car Sharing<span className="text-primary">.</span></a>
-          <span className="text-sm text-muted">Design foundation <span aria-hidden="true">/</span> Themes</span>
-        </div>
-      </header>
-
       <main id="main" className="mx-auto max-w-6xl px-6 py-10 sm:px-10 sm:py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>

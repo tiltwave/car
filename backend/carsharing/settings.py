@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "core",
     "accounts.apps.AccountsConfig",
     "vehicles.apps.VehiclesConfig",
+    "reservations.apps.ReservationsConfig",
 ]
 
 MIDDLEWARE = [

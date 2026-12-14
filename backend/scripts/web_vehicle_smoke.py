@@ -18,6 +18,8 @@ from PIL import Image
 
 from accounts.models import Account, AccountEvent, EmailChallenge, LoginCredential, RateBucket
 from accounts.services import keyed_digest
+from reservations.models import CancellationReason, Reservation, ReservationEmail, ReservationEvent
+from reservations.services import admin_action as reservation_action
 from vehicles.availability import ETHIOPIA
 from vehicles.models import ListingEvent, PhotoObject, VehicleListing, VehiclePhoto
 from vehicles.photo_storage import cleanup_object
@@ -169,7 +171,7 @@ def run(origin="http://127.0.0.1:3000", browser_review=False):
         )
         assert not preview["available"]
         assert any(reason["code"] == "date_blocked" for reason in preview["reasons"])
-        assert not preview["reservation_checks_integrated"]
+        assert preview["reservation_checks_integrated"]
         call(
             schedule_url,
             {
@@ -266,9 +268,86 @@ def run(origin="http://127.0.0.1:3000", browser_review=False):
         )
         public_photo = call(public)["photos"][0]["url"].removeprefix("/api/v1/").rstrip("/")
         assert call(public_photo, binary=True).startswith(b"\xff\xd8")
+        # Public search through the same Next proxy, including real stored photos.
+        search_result = call("vehicles/search/")
+        search_rows = search_result["results"]
+        for page in range(2, (search_result["count"] + 19) // 20 + 1):
+            search_rows += call(f"vehicles/search/?page={page}")["results"]
+        search_car = next(row for row in search_rows if row["car"]["id"] == car["id"])
+        assert search_car["total_without_driver"] == "1000.00"
+        assert search_car["total_with_driver"] == "2000.00"
+        assert search_car["car"]["photos"]
+        assert "promotion_bonus" not in search_car and "zone" not in search_car["car"]
+        booking_data = {
+            "account_id": str(other.pk),
+            "listing_id": car["id"],
+            "request_key": str(uuid.uuid4()),
+            "pickup_date": (today + timedelta(days=10)).isoformat(),
+            "pickup_time": "09:00",
+            "return_date": (today + timedelta(days=12)).isoformat(),
+            "with_driver": True,
+            "expected_total": "4000.00",
+            "pickup_instructions": "Test hotel",
+            "return_instructions": "Test hotel",
+        }
+        stranger("reservations", booking_data, expected=403, csrf=False)
+        booking = stranger("reservations", booking_data, expected=201)
+        assert stranger("reservations", booking_data, expected=201)["id"] == booking["id"]
+        assert booking["status"] == "pending" and not other.phone_number
+        stranger("reservations", {**booking_data, "request_key": str(uuid.uuid4())}, expected=409)
+        summary_query = (
+            f"?pickup_date={booking_data['pickup_date']}"
+            f"&return_date={booking_data['return_date']}&pickup_time=09:00"
+        )
+        assert not call(public + "/rental-summary" + summary_query)["available"]
+        assert call(f"reservations/{booking['id']}")["role"] == "owner"
+        reservation_action(
+            admin,
+            booking["id"],
+            booking["revision"],
+            "approve",
+            pickup_instructions="Test hotel",
+            return_instructions="Test hotel",
+        )
+        booking = stranger(f"reservations/{booking['id']}")
+        assert booking["status"] == "approved" and booking["total"] == "4000.00"
+        reservation_action(
+            admin, booking["id"], booking["revision"], "adjust_total", total="4100.00"
+        )
+        updated = stranger(f"reservations/{booking['id']}")
+        assert updated["total"] == "4100.00" and updated["status"] == "approved"
+        assert updated["pickup_at"] == booking["pickup_at"]
+        assert updated["return_at"] == booking["return_at"]
+        assert Reservation.objects.get(id=booking["id"]).original_total == 4000
+        booking = updated
+        reason = CancellationReason.objects.create(
+            text="Smoke cancellation", renter=True, owner=True, admin=True
+        )
+        try:
+            booking = stranger(
+                f"reservations/{booking['id']}/cancel",
+                {
+                    "account_id": str(other.pk),
+                    "revision": booking["revision"],
+                    "reason_id": reason.pk,
+                },
+            )
+            assert booking["status"] == "canceled" and booking["seen_at"] is None
+            assert call(public + "/rental-summary" + summary_query)["available"]
+            reservation_action(admin, booking["id"], booking["revision"], "seen")
+        finally:
+            reason.delete()
+        print(
+            "PASS: proxied reservation request/replay, overlapping hold, approval, "
+            "total correction, owner access, cancellation and availability release"
+        )
         if browser_review:
             print(f"Browser review account: {owner.email}", flush=True)
             print(f"Browser review URL: {origin}/my-cars/{car['id']}", flush=True)
+            print(f"Reservation renter: {other.email}", flush=True)
+            print(
+                f"Reservation review URL: {origin}/reserve/{car['id']}{summary_query}", flush=True
+            )
             input(
                 "Press Enter when browser review is complete; only these fixtures will be removed. "
             )
@@ -339,6 +418,10 @@ def run(origin="http://127.0.0.1:3000", browser_review=False):
                     listing_ids = VehicleListing.objects.filter(owner=account).values_list(
                         "pk", flat=True
                     )
+                    bookings = Reservation.objects.filter(listing_id__in=listing_ids)
+                    ReservationEmail.objects.filter(event__reservation__in=bookings).delete()
+                    ReservationEvent.objects.filter(reservation__in=bookings).delete()
+                    bookings.delete()
                     ListingEvent.objects.filter(listing_id__in=listing_ids).delete()
                     photos = VehiclePhoto.objects.filter(listing_id__in=listing_ids)
                     object_ids.extend(photos.values_list("stored_object_id", flat=True))

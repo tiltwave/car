@@ -45,6 +45,7 @@ for (const id of themeIds) {
       [c.onPrimary, c.primary], [c.onPrimary, c.primaryHover],
       [c.onAccent, c.accent], [c.onInverse, c.inverse],
       [c.success, c.successSurface], [c.error, c.errorSurface],
+      [c.warning, c.warningSurface], [c.info, c.infoSurface],
       ...[c.canvas, c.band, c.card].flatMap((background) => (
         [c.text, c.muted, c.link, c.error].map((foreground) => [foreground, background])
       )),

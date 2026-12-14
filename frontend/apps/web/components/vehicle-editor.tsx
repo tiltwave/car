@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "@carsharing/api-client";
-import type { PriceSuggestion, Vehicle, VehicleOptions } from "@carsharing/api-client/vehicles";
+import type { PriceSuggestion, SearchOptions, Vehicle } from "@carsharing/api-client/vehicles";
 import { accounts } from "../lib/accounts";
-import { carPayload, carSteps, cityOptions, firstErrorStep, initialCarValues, selectedCity, type VehicleFormValues } from "../lib/vehicle-form";
+import { carPayload, carSteps, cityOptions, firstErrorStep, initialCarValues, neighborhoodChoices, selectedCity, type VehicleFormValues } from "../lib/vehicle-form";
 import { dailyPrice, vehicleError, vehicles } from "../lib/vehicles";
 import { OwnerShell } from "./owner-shell";
 import { OwnerResourceState, useOwnerResource } from "./owner-resource";
@@ -17,7 +17,7 @@ import { Button, Card, SelectField, TextField } from "./ui";
 
 export function VehicleEditor({ id }: { id?: string }) {
   const loader = useCallback(async () => {
-    const [options, car] = await Promise.all([vehicles.options(), id ? vehicles.get(id) : Promise.resolve(undefined)]);
+    const [options, car] = await Promise.all([vehicles.searchOptions(), id ? vehicles.get(id) : Promise.resolve(undefined)]);
     return { options, car };
   }, [id]);
   const resource = useOwnerResource(loader, false);
@@ -32,7 +32,7 @@ export function VehicleEditor({ id }: { id?: string }) {
 }
 
 function CarForm({ car, options, accountId, onUnauthorized, reload }: {
-  car?: Vehicle; options: VehicleOptions; accountId: string; onUnauthorized: (error: unknown) => void; reload: () => void;
+  car?: Vehicle; options: SearchOptions; accountId: string; onUnauthorized: (error: unknown) => void; reload: () => void;
 }) {
   const router = useRouter();
   const [values, setValues] = useState(() => initialCarValues(car));
@@ -117,7 +117,7 @@ function CarForm({ car, options, accountId, onUnauthorized, reload }: {
       if (!saved.current) { saving.current = false; setBusy(false); }
     }
   }
-  function text(key: "make" | "model" | "neighborhood", label: string, maxLength: number, hint?: string) {
+  function text(key: "make" | "model", label: string, maxLength: number, hint?: string) {
     return <TextField id={key} name={key} label={label} required maxLength={maxLength} value={values[key]} onChange={(event) => update(key, event.target.value)} error={fields[key]} hint={hint} />;
   }
   function select(key: "category" | "condition" | "transmission" | "fuel_type", label: string, choices: { value: string; label: string }[]) {
@@ -150,7 +150,15 @@ function CarForm({ car, options, accountId, onUnauthorized, reload }: {
               {cityOptions.map((city) => <option key={city} value={city}>{city}</option>)}
             </SelectField>
             {values.city && !selectedCity(values.city) && <p className="text-sm text-muted">Previously saved city: {values.city}. Only Addis Ababa is available in this form for now. Choose it to change the location, or cancel to keep the saved listing unchanged.</p>}
-            {text("neighborhood", "Neighborhood", 150, "Enter the neighborhood in your own words. No exact street address is needed.")}
+            <SelectField id="neighborhood" name="neighborhood" label="Neighborhood" required value={values.neighborhood}
+              onChange={(event) => update("neighborhood", event.target.value)} error={fields.neighborhood}>
+              <option value="">Select a neighborhood</option>
+              {neighborhoodChoices(options.neighborhoods, car?.neighborhood).map(choice =>
+                <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+            </SelectField>
+            {car?.neighborhood && !options.neighborhoods.some(n => n.name === car.neighborhood) &&
+              <p className="text-sm text-muted">Your saved neighborhood is not in the active list. Keep it unchanged, or choose a replacement. No location is changed until you save.</p>}
+            {!options.neighborhoods.length && <p className="text-sm text-muted">No active neighborhoods are available. Please contact the administrator to add one.</p>}
           </>}
           {step === 2 && <>
             <fieldset className="grid min-w-0 gap-3"><legend className="mb-3 font-medium">How will you rent out your car?</legend>
