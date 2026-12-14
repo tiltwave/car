@@ -16,7 +16,7 @@ In another terminal (Node.js 24):
 make web-run
 ```
 
-Open [My cars](http://127.0.0.1:3000/my-cars), sign in, then choose **Manage car → Availability**. The route is `/my-cars/<car-id>/availability`. No copied API token is needed. Use a test car; do not change another owner's data.
+Open [My cars](http://127.0.0.1:3000/my-cars), sign in, then choose your car's **Manage ▾ → Availability**. The route is `/my-cars/<car-id>/availability`. No copied API token is needed. Use a test car; do not change another owner's data. The same Manage menu appears on its detail page; listing actions moved there from the informational right-hand card under MVP-013D.
 
 ## Manual acceptance checklist
 
@@ -50,9 +50,9 @@ Work bounds: at most 1,000 blocked dates per car and 1–366 rental days per pre
 
 Migration `vehicles.0003` adds schedule/date-block tables and seeds the singleton global policy at 12 hours without changing existing cars, accounts, photos or database volumes. Missing per-car schedule rows mean Every day. Admin changes use a revision-checked form and Django's standard audit log. Owner changes lock account then listing, increment the shared listing revision and write an `availability_updated` event.
 
-`vehicles.availability` centralizes rules. Its tested `OccupiedPeriod`/`Commitments` inputs support conflicting pending/approved intervals, each reservation's own gap, and a confirmed-not-returned block. **The database adapter `get_commitments()` is intentionally not connected yet, so API results currently say `reservation_checks_integrated: false`.** Do not advertise overlap protection against live bookings until the reservation card supplies those rows under the same account/listing locking discipline.
+`vehicles.availability` centralizes rules. MVP-007 now wires `get_commitments()` to pending/approved reservations, each saved preparation gap, and outstanding-return blocks. API integration status is true. Previews are advisory; reservation writes repeat checks under the same listing lock as owner calendar changes.
 
-MVP-007 must snapshot the current gap on each new reservation, hold dates immediately for pending requests, enforce overlaps atomically and protect existing reservations against schedule edits. Changing policy must not rewrite old reservations' gaps. MVP-010 supplies operational return state: unchecked returns remain assumed on time; confirmed non-return blocks new requests and flags affected subsequent reservations; recording actual return resolves that block and applies that reservation's saved gap. Cancellation, overdue pending handling and admin notifications remain on their own cards. No automatic cancellation or reservation expiry is introduced here.
+MVP-007 snapshots the current gap on new reservations, holds pending dates immediately and protects commitments against owner calendar changes. Changing policy does not rewrite existing gaps. Updated return rule: passing scheduled return automatically blocks new requests until admin verifies physical return or resolves verified no-pickup. Actual return applies the saved gap and flags impacted later bookings; no automatic cancellation/expiry or late fee. See [the reservation guide](reservations.md).
 
 ## Automated verification
 

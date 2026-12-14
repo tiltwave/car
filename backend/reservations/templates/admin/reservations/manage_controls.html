@@ -1,0 +1,147 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block bodyclass %}{{ block.super }} reservation-admin{% endblock %}
+{% block content_title %}
+<h1>Reservation #{{ row.number }} — <a href="{% url 'admin:vehicles_vehiclelisting_change' row.listing_id %}">{{ row.car_name }}</a></h1>
+{% endblock %}
+{% block extrahead %}
+{{ block.super }}
+<script src="{% static 'reservations/admin-duration.js' %}" defer></script>
+<script src="{% static 'reservations/admin-controls.js' %}" defer></script>
+<script src="{% static 'reservations/admin-handover.js' %}" defer></script>
+{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'reservations/admin-feedback.css' %}">
+<style>
+  .reservation-workspace { max-width: 820px; }
+  .reservation-row { margin: 10px 0; overflow-wrap: anywhere; }
+  .reservation-row strong { margin-left: 4px; }
+  .reservation-control { margin: 8px 0; }
+  .reservation-row > .reservation-control:not([open]) { display: inline-block; margin: 0 0 0 10px; }
+  .reservation-control > summary { cursor: pointer; color: var(--link-fg); width: fit-content; padding: 5px 0; }
+  .reservation-control > summary:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 3px; }
+  .reservation-control form { padding: 12px; border: 1px solid var(--hairline-color); border-radius: 6px; margin: 6px 0; background: var(--darkened-bg); }
+  .action-field { margin: 0 0 12px; }
+  .action-field label { display: block; margin-bottom: 5px; }
+  .action-field input, .action-field textarea, .action-field select { max-width: 100%; box-sizing: border-box; }
+  .action-field textarea { width: 100%; }
+  .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .reservation-workspace button { cursor: pointer; padding: 8px 12px; border: 1px solid var(--hairline-color); border-radius: 5px; background: var(--body-bg); color: var(--body-fg); }
+  .reservation-workspace button.primary { background: var(--button-bg); color: var(--button-fg); }
+  .reservation-workspace button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .return-box { border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 16px 12px; margin: 18px 0; min-width: 0; }
+  .return-box legend { font-weight: 600; padding: 0 6px; }
+  .reservation-cancel > summary, .reservation-cancel label, .reservation-workspace .danger { color: var(--error-fg); }
+  .reservation-workspace .danger { border-color: var(--error-fg); font-weight: 600; }
+  .reservation-workspace [hidden] { display: none !important; }
+  .reservation-history pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .reservation-workspace output { font-weight: 600; }
+  .handover-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .handover-fields select, .handover-fields input { width: 100%; min-height: 36px; }
+  .handover-form { margin: 12px 0; }
+  @media (max-width: 600px) { .handover-fields { grid-template-columns: 1fr; gap: 0; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="reservation-workspace">
+<p><a href="{% url 'admin:reservations_reservation_changelist' %}">All reservations and queues</a></p>
+{% if open_group %}<p class="errornote" role="alert">Nothing was saved. Review the open section below.</p>{% endif %}
+{% for flag in flags %}<p class="reservation-warning"><strong>Warning:</strong> {{ flag }}</p>{% endfor %}
+<div class="reservation-row">Status: <strong>{{ row.get_status_display }}</strong>
+{% if controls.status or open_group == 'status' %}
+<details class="reservation-control" data-editor{% if open_group == 'status' %} open{% endif %}>
+  <summary>Update status</summary>
+  <form method="post">{% include 'admin/reservations/action_fields.html' with form=forms.status %}
+    <div class="action-buttons">
+      {% if controls.approve %}<button class="primary" name="action" value="approve">Approve reservation</button>{% endif %}
+      {% if controls.status %}<button name="action" value="decline">Decline request</button>{% endif %}
+      <button type="button" data-close-editor>Close</button>
+    </div>
+  </form>
+</details>
+{% endif %}
+</div>
+<div class="reservation-row">Total: <strong>{{ display_total }} ETB</strong>
+<details class="reservation-control" data-editor{% if open_group == 'price' %} open{% endif %}>
+  <summary aria-label="Edit total price">✎ Edit total</summary>
+  <form method="post">{% include 'admin/reservations/action_fields.html' with form=forms.price %}
+    <div class="action-buttons"><button class="primary" name="action" value="adjust_total">Save total</button><button type="button" data-close-editor>Cancel edit</button></div>
+  </form>
+</details>
+</div>
+{% if row.original_total != row.total %}<div class="reservation-row">Original total: <strong>{{ display_original_total }} ETB</strong></div>{% endif %}
+<fieldset class="return-box"><legend>Pickup</legend>
+<div class="reservation-row">Scheduled pickup: <strong>{{ row.pickup_at|date:"M j, Y · g:i A" }}</strong></div>
+{% if row.pickup_instructions %}<details class="reservation-control"><summary>Pickup instructions</summary><p>{{ row.pickup_instructions|linebreaksbr }}</p></details>{% endif %}
+<div class="reservation-row">Actual pickup: <strong>{% if row.actual_pickup_at %}{{ row.actual_pickup_at|date:"M j, Y · g:i A" }}{% else %}Not recorded{% endif %}</strong>
+{% if controls.pickup or open_group == 'pickup' %}
+<details class="reservation-control" data-editor{% if open_group == 'pickup' %} open{% endif %}>
+  <summary aria-label="Edit actual pickup">✎ {% if row.actual_pickup_at or row.pickup_state == 'not_collected' %}Edit{% else %}Confirm pickup{% endif %}</summary>
+  <form method="post" class="handover-form" data-handover="collected">
+    {% if row.pickup_state == 'collected' and not row.actual_pickup_at %}<p>Actual pickup has not been recorded. Select the handover time before confirming.</p>{% endif %}
+    {% include 'admin/reservations/handover_fields.html' with form=forms.pickup date=forms.pickup.actual_pickup_at %}
+    <div class="action-buttons"><button class="primary" data-handover-confirm>Confirm pickup update</button><button type="button" data-close-editor>Cancel edit</button></div>
+  </form>
+</details>
+{% endif %}
+</div>
+<div class="reservation-row">Pickup status: <strong>{{ pickup_status }}</strong></div>
+{% if open_group != 'pickup' %}{% if row.actual_pickup_at %}<p class="reservation-success" role="status">✓ Pickup saved</p>{% elif row.pickup_verified_at and row.pickup_state == 'not_collected' %}<p class="reservation-success" role="status">✓ Pickup status saved — Car not picked up</p>{% endif %}{% endif %}
+</fieldset>
+<fieldset class="return-box"><legend>Return</legend>
+  <div class="reservation-row">Scheduled return: <strong>{{ row.return_at|date:"M j, Y · g:i A" }}</strong>
+  {% if controls.extension or open_group == 'extension' %}
+  <details class="reservation-control" data-editor data-duration-editor{% if open_group == 'extension' %} open{% endif %}>
+    <summary aria-label="Edit scheduled return date">✎ Edit scheduled return</summary>
+    <form method="post">{% include 'admin/reservations/action_fields.html' with form=forms.extension %}
+      <div class="action-buttons"><button class="primary" name="action" value="extend">Save return date</button><button type="button" data-close-editor>Cancel edit</button></div>
+    </form>
+  </details>
+  {% endif %}
+  </div>
+  <div class="reservation-row">Actual return: <strong>{% if row.actual_return_at %}{{ row.actual_return_at|date:"M j, Y · g:i A" }}{% else %}Not recorded{% endif %}</strong>
+  {% if controls.return or open_group == 'return' %}
+  <details class="reservation-control" data-editor data-duration-editor{% if open_group == 'return' %} open{% endif %}>
+    <summary aria-label="Edit actual return">✎ {% if row.actual_return_at %}Edit{% else %}Confirm return{% endif %}</summary>
+    <form method="post" class="handover-form" data-handover="return">
+      {% include 'admin/reservations/handover_fields.html' with form=forms.return date=forms.return.actual_return_at %}
+      <div class="action-buttons"><button class="primary" data-handover-confirm>Confirm return update</button><button type="button" data-close-editor>Cancel edit</button></div>
+    </form>
+  </details>
+  {% endif %}
+  </div>
+  {% if row.actual_return_at and open_group != 'return' %}<p class="reservation-success" role="status">✓ Return saved</p>{% endif %}
+  <div class="reservation-row">Rental days: <output id="rental-duration" aria-live="polite" data-preview-url="{% url 'admin:reservation-duration' row.id %}">{{ display_duration }}</output></div>
+  {% if row.return_instructions %}<details class="reservation-control"><summary>Return instructions</summary><p>{{ row.return_instructions|linebreaksbr }}</p></details>{% endif %}
+</fieldset>
+{% if controls.cancellation or open_group == 'cancellation' %}
+<details class="reservation-control reservation-cancel" data-editor data-cancellation{% if open_group == 'cancellation' %} open{% endif %}>
+  <summary>Cancel reservation</summary>
+  <form method="post">{% include 'admin/reservations/action_fields.html' with form=forms.cancellation %}
+    <div class="action-buttons"><button class="danger" name="action" value="cancel" data-confirm-cancellation>Confirm cancellation</button><button type="button" data-close-editor>Keep reservation</button></div>
+  </form>
+</details>
+{% endif %}
+{% if controls.seen or open_group == 'seen' %}
+<form method="post">{% include 'admin/reservations/action_fields.html' with form=forms.seen %}<button name="action" value="seen">Mark cancellation seen</button></form>
+{% endif %}
+<details class="reservation-control"><summary>Contact details</summary>
+<p>Renter: {{ row.renter.name }} · {{ row.renter.email }} · {{ row.renter.phone_number|default:"No phone supplied" }} · WhatsApp: {{ row.renter.whatsapp_number|default:"Not supplied" }}</p>
+<p>Owner: {{ row.listing.owner.name }} · {{ row.listing.owner.email }} · {{ row.listing.owner.phone_number|default:"No phone supplied" }} · WhatsApp: {{ row.listing.owner.whatsapp_number|default:"Not supplied" }}</p>
+</details>
+<details class="reservation-control"><summary>Admin help</summary>
+<ul>
+  <li>Select Car picked up or Car returned, check the actual date and time, then confirm. The proposed time is now; change it if handover happened earlier. Saved actual times can be corrected. Scheduled dates and price are unchanged.</li>
+  <li>Pickup follow-up: {{ pickup_deadline|date:"M j, Y · g:i A" }}. Verify collection before canceling.</li>
+  <li>Scheduled return edits shorten or extend collected rentals by whole 24-hour days. Blank total stays unchanged when shortening; extensions recalculate from the current price and duration. Resolve conflicting bookings first. If the car is already back, select Car returned.</li>
+  <li>Actual return records physical handover. Blank total keeps {{ display_total }} ETB; no automatic late fees. Internal return grace: {{ return_grace }} hours.</li>
+  <li>Rental days is a preview until confirmed. Cancel edit discards unsaved inputs.</li>
+  <li>Cancellation is immediate only after Confirm cancellation. Marking it seen does not verify physical return.</li>
+</ul>
+</details>
+<details class="reservation-control reservation-history"><summary>History</summary>
+{% for event in events %}<details><summary>{{ event.created_at }} — {{ event.action }} — {{ event.actor }}</summary><pre>{{ event.changes }}</pre></details>{% endfor %}
+</details>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+/* Semantic feedback palette for the Django reservation workspace, including dark mode. */
+:root {
+  --reservation-warning-fg: #9a3412;
+  --reservation-warning-bg: #fff7ed;
+  --reservation-success-fg: #166534;
+  --reservation-success-bg: #f0fdf4;
+  --reservation-error-fg: #b91c1c;
+  --reservation-error-bg: #fef2f2;
+}
+html[data-theme="dark"] {
+  --reservation-warning-fg: #fdba74;
+  --reservation-warning-bg: #431407;
+  --reservation-success-fg: #86efac;
+  --reservation-success-bg: #052e16;
+  --reservation-error-fg: #fca5a5;
+  --reservation-error-bg: #450a0a;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --reservation-warning-fg: #fdba74;
+    --reservation-warning-bg: #431407;
+    --reservation-success-fg: #86efac;
+    --reservation-success-bg: #052e16;
+    --reservation-error-fg: #fca5a5;
+    --reservation-error-bg: #450a0a;
+  }
+}
+.reservation-warning, .reservation-success {
+  border-left: 3px solid currentColor;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.reservation-warning, body.reservation-admin .messagelist .warning {
+  color: var(--reservation-warning-fg);
+  background-color: var(--reservation-warning-bg);
+}
+body.reservation-admin .messagelist .warning {
+  background-image: none;
+  border-left: 3px solid var(--reservation-warning-fg);
+}
+.reservation-success, body.reservation-admin .messagelist .success {
+  color: var(--reservation-success-fg);
+  background-color: var(--reservation-success-bg);
+}
+.reservation-workspace .errornote, .reservation-workspace .errorlist,
+body.reservation-admin .messagelist .error {
+  color: var(--reservation-error-fg);
+  background-color: var(--reservation-error-bg);
+  border-color: var(--reservation-error-fg);
+}

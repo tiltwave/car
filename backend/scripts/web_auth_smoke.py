@@ -118,7 +118,7 @@ def run(origin="http://127.0.0.1:3000"):
         )
         assert "token" not in result
         assert result["account"]["email_verified"]
-        assert result["account"]["rental_eligibility"]["reasons"] == ["phone_required"]
+        assert result["account"]["rental_eligibility"]["reasons"] == []
         session = next(cookie for cookie in jar if cookie.name == settings.ACCOUNT_COOKIE_NAME)
         assert session.has_nonstandard_attr("HttpOnly")
         assert session.path == "/api/v1/" and session.expires

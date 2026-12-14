@@ -8,9 +8,12 @@ import { accounts, errorMessage } from "../lib/accounts";
 import { AuthShell } from "./auth-shell";
 import { FormError } from "./auth-feedback";
 import { Button, TextField } from "./ui";
+import { currentReservationReturn } from "../lib/auth-return";
+import { useReservationReturn } from "./auth-return";
 
 export function AccountScreen({ passwordSetup = false }: { passwordSetup?: boolean }) {
   const router = useRouter();
+  const { next } = useReservationReturn();
   const [account, setAccount] = useState<Account | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
@@ -56,7 +59,7 @@ export function AccountScreen({ passwordSetup = false }: { passwordSetup?: boole
     setBusy(true); setError(null);
     try {
       await accounts.setPassword({ password });
-      form.reset(); router.replace("/account");
+      form.reset(); router.replace(currentReservationReturn() || "/account");
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) { setAccount(null); setSignedOut(true); }
       else setError(failure);
@@ -77,7 +80,7 @@ export function AccountScreen({ passwordSetup = false }: { passwordSetup?: boole
         <button type="button" className="min-h-11 justify-self-end text-sm text-link" aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? "Hide passwords" : "Show passwords"}</button>
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving…" : "Save password"}</Button>
       </fieldset>
-      <Link href="/account" className="button button-quiet">Skip for now</Link>
+      <Link href={next || "/account"} className="button button-quiet">Skip for now</Link>
     </form>
   </AuthShell>;
   return <AuthShell title={`Welcome, ${account.name}`} eyebrow="You’re signed in" description="Your account is ready. You can use this same account to rent a car or share yours.">
@@ -89,9 +92,10 @@ export function AccountScreen({ passwordSetup = false }: { passwordSetup?: boole
         <div><dt className="text-muted">Phone number · private</dt><dd className="mt-1 font-medium">{account.phone_number || "Not added yet"}</dd></div>
         <div><dt className="text-muted">Password</dt><dd className="mt-1 font-medium">{account.has_password ? "Set up" : "Not set — email sign-in is available"}</dd></div>
       </dl>
-      {!account.phone_number && <p className="rounded-xl bg-band p-4 text-sm text-muted">Your account is created. You’ll need to add a phone number before renting, but you didn’t need one to join.</p>}
+      {!account.phone_number && <p className="rounded-xl bg-band p-4 text-sm text-muted">A phone number is strongly recommended for pickup arrangements. You can still reserve with your verified email.</p>}
       {!account.has_password && <Link href="/account/password" className="button button-secondary">Add a password</Link>}
-      <Link href="/my-cars" className="button button-primary">My cars</Link>
+      <Link href="/reservations" className="button button-primary">My reservations</Link>
+      <Link href="/my-cars" className="button button-secondary">My cars</Link>
       <Button variant="quiet" onClick={() => void logout()} disabled={busy}>{busy ? "Signing out…" : "Sign out on this device"}</Button>
     </div>
   </AuthShell>;

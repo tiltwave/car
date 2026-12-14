@@ -462,6 +462,46 @@ class VehicleTests(TestCase):
             [item["value"] for item in response.data["categories"]],
             ["economy", "sedan", "suv", "van"],
         )
+        self.assertEqual(
+            response.data["conditions"],
+            [
+                {"value": "excellent", "label": "Excellent"},
+                {"value": "good", "label": "Good"},
+                {"value": "fair", "label": "Fair"},
+            ],
+        )
+
+    def test_fair_condition_creation_and_edit_preserve_review_rules(self):
+        fair = self.create(condition="fair")
+        self.assertEqual(self.api.get(self.owner_url(fair)).data["condition"], "fair")
+        listing = self.approved()
+        self.assertEqual(listing.condition, "good")
+        self.assertEqual(listing.get_condition_display(), "Good")
+        response = self.api.patch(
+            self.owner_url(listing),
+            {"condition": "fair", "revision": listing.revision},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        listing.refresh_from_db()
+        self.assertEqual(listing.condition, "fair")
+        self.assertEqual(listing.status, "pending")
+        self.assertEqual(listing.price_without_driver, Decimal("1200.00"))
+        self.assertEqual(self.public.get(f"{ROOT}{listing.pk}/").status_code, 404)
+
+    def test_unrecognized_condition_is_rejected(self):
+        for condition in ("bad", "serviceable"):
+            response = self.api.post(
+                ROOT + "mine/", vehicle_data(condition=condition), format="json"
+            )
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("condition", response.data)
+
+    def test_model_forms_offer_all_three_conditions(self):
+        expected = [("excellent", "Excellent"), ("good", "Good"), ("fair", "Fair")]
+        for model in (VehicleListing, SuggestedRate):
+            choices = list(model._meta.get_field("condition").formfield().choices)
+            self.assertEqual([choice for choice in choices if choice[0]], expected)
 
     def suggestion(self, **extra):
         return self.api.post(
@@ -485,12 +525,14 @@ class VehicleTests(TestCase):
         self.assertIsNone(response.data["rate_id"])
         self.assertEqual(VehicleListing.objects.count(), 0)
 
-    def test_suggestions_use_all_four_bands_and_driver_allowance(self):
+    def test_suggestions_use_all_six_bands_and_driver_allowance(self):
         for band, condition, amount in (
             ("newer", "good", 1200),
             ("newer", "excellent", 1400),
             ("older", "good", 800),
             ("older", "excellent", 1000),
+            ("newer", "fair", 900),
+            ("older", "fair", 600),
         ):
             SuggestedRate.objects.create(
                 category="sedan",
@@ -504,6 +546,19 @@ class VehicleTests(TestCase):
             self.assertEqual(response.data["age_band"], band)
             self.assertEqual(Decimal(response.data["price_without_driver"]), Decimal(amount))
             self.assertEqual(Decimal(response.data["price_with_driver"]), Decimal(amount + 500))
+
+    def test_missing_fair_rate_does_not_fall_back_to_good(self):
+        rate = SuggestedRate.objects.create(
+            category="sedan", age_band="newer", condition="good", daily_rate=1000
+        )
+        response = self.suggestion(condition="fair")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data["rate_id"])
+        self.assertIsNone(response.data["price_without_driver"])
+        self.assertIsNone(response.data["price_with_driver"])
+        rate.refresh_from_db()
+        self.assertEqual(rate.condition, "good")
+        self.assertEqual(rate.daily_rate, Decimal("1000"))
 
     def test_suggestion_never_applies_or_overwrites_owner_price(self):
         listing = self.create(price_without_driver="1234.56")

@@ -59,12 +59,10 @@ class Commitments:
 
 
 def get_commitments(listing):
-    """MVP-007/010 must load DB reservations/return blocks under the listing lock here.
+    # Preview reads are advisory; reservation writes repeat this under the listing lock.
+    from reservations.services import commitments
 
-    Until wired, API results explicitly state that reservation checks are not integrated.
-    Never call an availability preview a reservation or a guarantee of bookability.
-    """
-    return Commitments()
+    return commitments(listing)
 
 
 def get_policy():
@@ -138,7 +136,7 @@ REASONS = {
     "return_hours": "Without-driver returns must be between 6 a.m. and 10 p.m. Ethiopia time.",
     "weekend_return_hours": "Without-driver weekend returns must be before Sunday at 10 p.m.",
     "reservation_overlap": "Another rental or its preparation gap conflicts with this period.",
-    "not_returned": "The car is blocked because an administrator confirmed it has not returned.",
+    "not_returned": "The car is blocked while its return is awaiting admin verification.",
 }
 
 
@@ -190,6 +188,8 @@ def evaluate(
     if commitments.not_returned:
         reasons.add("not_returned")
     for period in commitments.periods:
+        if period.returned <= timezone.now():
+            continue
         if overlaps(
             pickup,
             next_available,

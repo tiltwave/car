@@ -3,7 +3,7 @@ import test from "node:test";
 import { ApiError, type Transport } from "../packages/api-client/src/accounts.ts";
 import { createVehicleApi, type Vehicle } from "../packages/api-client/src/vehicles.ts";
 import { createWebTransport } from "../apps/web/lib/accounts.ts";
-import { carPayload, cityOptions, firstErrorStep, initialCarValues, selectedCity } from "../apps/web/lib/vehicle-form.ts";
+import { carPayload, cityOptions, firstErrorStep, initialCarValues, neighborhoodChoices, selectedCity } from "../apps/web/lib/vehicle-form.ts";
 import { dailyPrice, listingExplanation, vehicleError } from "../apps/web/lib/vehicles.ts";
 
 const id = "12345678-1234-1234-1234-123456789012";
@@ -11,6 +11,18 @@ const input = {
   ...initialCarValues(), make: " Toyota ", model: " Yaris ", model_year: "2020", category: "economy",
   condition: "good", seats: "5", transmission: "automatic", fuel_type: "petrol", city: " Addis Ababa ", neighborhood: " Bole ",
 };
+
+test("owner neighborhood dropdown uses search choices without inventing or defaulting locations", () => {
+  const active = [{ id: 1, name: "Bole" }, { id: 2, name: "Kazanchis" }];
+  assert.deepEqual(neighborhoodChoices(active), [{ value: "Bole", label: "Bole" }, { value: "Kazanchis", label: "Kazanchis" }]);
+  assert.equal(initialCarValues().neighborhood, "");
+  assert.deepEqual(neighborhoodChoices([]), []);
+  assert.deepEqual(neighborhoodChoices(active, "Bole"), neighborhoodChoices(active));
+  const previous = "Old saved neighborhood";
+  assert.deepEqual(neighborhoodChoices(active, previous)[0], { value: previous, label: `${previous} (current saved location)` });
+  assert.equal(neighborhoodChoices(active, " bole ")[0].value, " bole ");
+  assert.equal(carPayload({ ...input, neighborhood: active[1].name }).neighborhood, "Kazanchis");
+});
 
 test("city dropdown offers only Addis Ababa and never silently replaces a saved city", () => {
   assert.deepEqual(cityOptions, ["Addis Ababa"]);
@@ -22,6 +34,20 @@ test("city dropdown offers only Addis Ababa and never silently replaces a saved 
   assert.equal(previous.city, "Gondar");
   assert.equal(previous.neighborhood, "Existing neighborhood");
   assert.equal(carPayload({ ...previous, city: "Addis Ababa" }).city, "Addis Ababa");
+});
+
+test("all three vehicle conditions round-trip through the editor and shared API", async () => {
+  const calls: unknown[] = [];
+  const api = createVehicleApi((async (path, method, body) => { calls.push({ path, method, body }); return {}; }) as Transport);
+  for (const condition of ["excellent", "good", "fair"] as const) {
+    const payload = carPayload({ ...input, condition });
+    assert.equal(payload.condition, condition);
+    assert.equal(initialCarValues({ ...payload, id } as Vehicle).condition, condition);
+    await api.create(payload);
+    await api.update(id, { condition, revision: 1 });
+    await api.suggest({ category: "sedan", condition, model_year: 2020, offers_with_driver: false, offers_without_driver: true });
+    assert.deepEqual(calls.at(-2), { path: `mine/${id}/`, method: "PATCH", body: { condition, revision: 1 } });
+  }
 });
 
 test("shared vehicle operations use generated contracts, local pagination and mandatory revisions", async () => {

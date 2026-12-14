@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Test weights here without saving them. Blank dates use search defaults. Cars must pass publication, schedule and driver-option checks. Actual reservations are not integrated yet.</p>
+<form method="get">{{ form.as_p }}<button type="submit">Preview ranking</button></form>
+{% if result %}
+<h2>{{ result.count }} matching cars · first 20 shown</h2>
+<table>
+<thead><tr><th>Car</th><th>Neighborhood</th><th>Total ETB</th><th>Location score</th><th>Price score</th><th>Condition score</th><th>Bonus</th><th>Final score</th></tr></thead>
+<tbody>{% for row in result.results %}<tr>
+<td>{{ row.car }}</td><td>{{ row.car.neighborhood }}</td><td>{{ row.ranking_total }}</td><td>{{ row.location_score }}</td><td>{{ row.price_score|floatformat:2 }}</td><td>{{ row.condition_score }}</td><td>{{ row.bonus }}</td><td>{{ row.score|floatformat:2 }}</td>
+</tr>{% empty %}<tr><td colspan="8">No matching cars. Check publication, photos and schedules.</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

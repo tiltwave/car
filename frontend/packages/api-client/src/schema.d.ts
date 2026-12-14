@@ -197,6 +197,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reservations_list"];
+        put?: never;
+        post: operations["reservations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reservations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reservations_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vehicles/": {
         parameters: {
             query?: never;
@@ -237,6 +285,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["vehicles_photos_content_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{listing_id}/rental-summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicles_rental_summary_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -456,6 +520,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vehicles/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicles_search_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/search/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicles_search_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vehicles/suggested-prices/": {
         parameters: {
             query?: never;
@@ -507,6 +603,14 @@ export interface components {
             weekdays: number[];
             blocked_dates: string[];
         };
+        Cancel: {
+            /** Format: uuid */
+            account_id: string;
+            revision: number;
+            reason_id: number;
+            /** @default  */
+            explanation: string;
+        };
         /**
          * @description * `economy` - Economy
          *     * `sedan` - Sedan
@@ -532,10 +636,11 @@ export interface components {
         ClientEnum: "web" | "mobile";
         /**
          * @description * `excellent` - Excellent
-         *     * `good` - Good / serviceable
+         *     * `good` - Good
+         *     * `fair` - Fair
          * @enum {string}
          */
-        ConditionEnum: "excellent" | "good";
+        ConditionEnum: "excellent" | "good" | "fair";
         Confirmation: {
             confirm: boolean;
         };
@@ -603,6 +708,10 @@ export interface components {
          * @enum {string}
          */
         ModeEnum: "every_day" | "weekends" | "selected_days";
+        NeighborhoodChoice: {
+            id: number;
+            name: string;
+        };
         OwnerAvailability: {
             revision: number;
             mode: components["schemas"]["ModeEnum"];
@@ -634,7 +743,7 @@ export interface components {
             readonly price_with_driver: string | null;
             readonly currency: string;
             readonly photos: components["schemas"]["OwnerPhoto"][];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["OwnerListingStatusEnum"];
             readonly is_paused: boolean;
             readonly review_note: string;
             readonly revision: number;
@@ -643,7 +752,17 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
             readonly required_photo_count: number;
+            readonly publication: components["schemas"]["PublicationInfo"];
         };
+        /**
+         * @description * `draft` - Draft
+         *     * `pending` - Pending admin review
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `suspended` - Suspended
+         * @enum {string}
+         */
+        OwnerListingStatusEnum: "draft" | "pending" | "approved" | "rejected" | "suspended";
         OwnerPhoto: {
             /** Format: uuid */
             readonly id: string;
@@ -739,6 +858,13 @@ export interface components {
             /** Format: binary */
             photo: string;
         };
+        /**
+         * @description * `unknown` - Not verified
+         *     * `collected` - Collected
+         *     * `not_collected` - Not picked up
+         * @enum {string}
+         */
+        PickupStateEnum: "unknown" | "collected" | "not_collected";
         Profile: {
             /** Format: uuid */
             readonly id: string;
@@ -780,6 +906,10 @@ export interface components {
             readonly id: string;
             readonly name: string;
         };
+        PublicationInfo: {
+            is_public: boolean;
+            requirements: string[];
+        };
         /**
          * @description * `verify` - verify
          *     * `login` - login
@@ -787,6 +917,10 @@ export interface components {
          * @enum {string}
          */
         PurposeEnum: "verify" | "login" | "reactivate";
+        Reason: {
+            readonly id: number;
+            text: string;
+        };
         Redeem: {
             /** Format: uuid */
             challenge_id: string;
@@ -812,8 +946,154 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        RentalSummary: {
+            rental: components["schemas"]["ResolvedRental"];
+            /** Format: decimal */
+            total_without_driver: string | null;
+            /** Format: decimal */
+            total_with_driver: string | null;
+            available: boolean;
+            reservation_checks_integrated: boolean;
+        };
+        Request: {
+            /**
+             * Format: uuid
+             * @description Account that reviewed the request; rejects an intervening account switch.
+             */
+            account_id: string;
+            /** Format: uuid */
+            listing_id: string;
+            /** Format: uuid */
+            request_key: string;
+            /** Format: date */
+            pickup_date: string;
+            /** Format: time */
+            pickup_time: string;
+            /** Format: date */
+            return_date: string;
+            with_driver: boolean;
+            /** Format: decimal */
+            expected_total: string;
+            /** @default  */
+            pickup_instructions: string;
+            /** @default  */
+            return_instructions: string;
+        };
+        Reservation: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: number;
+            /** Format: uuid */
+            readonly listing_id: string;
+            readonly car_name: string;
+            readonly role: string;
+            renter_name: string;
+            owner_name: string;
+            /** Format: date-time */
+            readonly pickup_at: string;
+            /** Format: date-time */
+            readonly return_at: string;
+            readonly days: number;
+            readonly with_driver: boolean;
+            /** Format: decimal */
+            readonly total: string;
+            readonly status: components["schemas"]["ReservationStatusEnum"];
+            readonly revision: number;
+            readonly pickup_instructions: string;
+            readonly return_instructions: string;
+            /** Format: date-time */
+            readonly confirmed_at: string | null;
+            readonly pickup_state: components["schemas"]["PickupStateEnum"];
+            /** Format: date-time */
+            readonly actual_return_at: string | null;
+            /** Format: date-time */
+            readonly return_verified_at: string | null;
+            /** Format: date-time */
+            readonly canceled_at: string | null;
+            readonly canceled_role: string;
+            readonly cancellation_reason: string;
+            readonly cancellation_explanation: string;
+            /** Format: date-time */
+            readonly seen_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_cancel: boolean;
+            readonly cancellation_reasons: components["schemas"]["Reason"][];
+        };
+        ReservationList: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Reservation"][];
+        };
+        /**
+         * @description * `pending` - Pending admin approval
+         *     * `approved` - Approved
+         *     * `declined` - Declined
+         *     * `canceled` - Canceled
+         *     * `completed` - Completed
+         * @enum {string}
+         */
+        ReservationStatusEnum: "pending" | "approved" | "declined" | "canceled" | "completed";
+        ResolvedRental: {
+            /** Format: date */
+            pickup_date: string;
+            /** Format: time */
+            pickup_time: string;
+            /** Format: date */
+            return_date: string;
+            /** Format: time */
+            return_time: string;
+            days: number;
+            driver: string;
+        };
+        ResolvedSearch: {
+            /** Format: date */
+            pickup_date: string;
+            /** Format: time */
+            pickup_time: string;
+            /** Format: date */
+            return_date: string;
+            /** Format: time */
+            return_time: string;
+            days: number;
+            driver: string;
+            neighborhood: number | null;
+            sort: string;
+        };
         Revision: {
             revision: number;
+        };
+        SearchItem: {
+            car: components["schemas"]["PublicListing"];
+            /** Format: decimal */
+            total_without_driver: string | null;
+            /** Format: decimal */
+            total_with_driver: string | null;
+            /** Format: decimal */
+            ranking_total: string;
+            location_match: string;
+        };
+        SearchOptions: {
+            photo_policy: components["schemas"]["PhotoPolicy"];
+            categories: components["schemas"]["Choice"][];
+            conditions: components["schemas"]["Choice"][];
+            transmissions: components["schemas"]["Choice"][];
+            fuel_types: components["schemas"]["Choice"][];
+            currency: string;
+            newer_max_age_years: number;
+            neighborhoods: components["schemas"]["NeighborhoodChoice"][];
+            defaults: components["schemas"]["ResolvedSearch"];
+        };
+        SearchResult: {
+            search: components["schemas"]["ResolvedSearch"];
+            count: number;
+            page: number;
+            page_size: number;
+            results: components["schemas"]["SearchItem"][];
+            reservation_checks_integrated: boolean;
         };
         /**
          * @description * `active` - Active
@@ -822,15 +1102,6 @@ export interface components {
          * @enum {string}
          */
         StateEnum: "active" | "deactivated" | "suspended";
-        /**
-         * @description * `draft` - Draft
-         *     * `pending` - Pending admin review
-         *     * `approved` - Approved
-         *     * `rejected` - Rejected
-         *     * `suspended` - Suspended
-         * @enum {string}
-         */
-        StatusEnum: "draft" | "pending" | "approved" | "rejected" | "suspended";
         Suggestion: {
             currency: string;
             age_band: string;
@@ -1198,6 +1469,94 @@ export interface operations {
             };
         };
     };
+    reservations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationList"];
+                };
+            };
+        };
+    };
+    reservations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    reservations_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
     vehicles_list: {
         parameters: {
             query?: {
@@ -1259,6 +1618,37 @@ export interface operations {
                 };
                 content: {
                     "image/jpeg": string;
+                };
+            };
+        };
+    };
+    vehicles_rental_summary_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `any` - any
+                 *     * `with_driver` - with_driver
+                 *     * `without_driver` - without_driver
+                 */
+                driver?: "any" | "with_driver" | "without_driver";
+                pickup_date?: string;
+                pickup_time?: string;
+                return_date?: string;
+            };
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RentalSummary"];
                 };
             };
         };
@@ -1678,6 +2068,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedPublicListingList"];
+                };
+            };
+        };
+    };
+    vehicles_search_retrieve: {
+        parameters: {
+            query?: {
+                categories?: string;
+                conditions?: string;
+                /**
+                 * @description * `any` - any
+                 *     * `with_driver` - with_driver
+                 *     * `without_driver` - without_driver
+                 */
+                driver?: "any" | "with_driver" | "without_driver";
+                fuel_types?: string;
+                max_total?: string;
+                min_seats?: number;
+                min_total?: string;
+                min_year?: number;
+                neighborhood?: number;
+                page?: number;
+                pickup_date?: string;
+                pickup_time?: string;
+                return_date?: string;
+                /**
+                 * @description * `recommended` - recommended
+                 *     * `price` - price
+                 *     * `newest` - newest
+                 */
+                sort?: "recommended" | "price" | "newest";
+                /**
+                 * @description * `manual` - Manual
+                 *     * `automatic` - Automatic
+                 */
+                transmission?: "manual" | "automatic";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"];
+                };
+            };
+        };
+    };
+    vehicles_search_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOptions"];
                 };
             };
         };

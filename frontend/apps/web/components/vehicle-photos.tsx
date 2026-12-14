@@ -6,7 +6,6 @@ import type { Vehicle, VehicleOptions } from "@carsharing/api-client/vehicles";
 import { vehicles, vehicleError } from "../lib/vehicles";
 import { Button } from "./ui";
 import { FormError } from "./auth-feedback";
-import { PhotoGuides } from "./photo-guides";
 
 export function VehiclePhotos({ car, policy, disabled, onChange, onAuthError, onBusy }: {
   car: Vehicle; policy: VehicleOptions["photo_policy"]; disabled: boolean;
@@ -76,12 +75,24 @@ export function VehiclePhotos({ car, policy, disabled, onChange, onAuthError, on
     const form = new FormData(); form.set("photo", file); form.set("revision", String(car.revision));
     void perform(() => vehicles.uploadPhoto(car.id, form), "Photo uploaded.");
   }
-  return <section aria-labelledby="car-photos-heading" className="grid min-w-0 gap-5">
+  return <section id="car-photos" tabIndex={-1} aria-labelledby="car-photos-heading" className="grid min-w-0 scroll-mt-6 gap-5">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 id="car-photos-heading" className="text-xl font-semibold">Car photos</h3>
       <span className="text-sm text-muted">{car.photos.length} / {policy.max_count} photos</span></div>
     <p className="text-sm text-muted">At least {policy.min_count} photo{policy.min_count === 1 ? "" : "s"} required for approval. Up to 10 MB each. JPEG, PNG, WebP, HEIC or HEIF.</p>
-    <PhotoGuides />
-    {car.photos.length === 0 ? <p className="rounded-xl bg-band p-5 text-sm text-muted">No photos yet. Add your first photo below.</p> :
+    {car.status !== "suspended" && car.photos.length < policy.max_count && <div className="grid gap-3 rounded-xl border border-border p-4">
+      <label htmlFor="car-photo-upload" className="font-medium">Choose a photo</label>
+      <input ref={input} id="car-photo-upload" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled={!writable} onChange={(event) => choose(event.target.files?.[0])} className="block w-full min-w-0 rounded-lg text-sm file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-describedby="photo-quality" />
+      <p id="photo-quality" className="text-sm text-muted">{policy.min_long_edge > 0 ? `Minimum ${policy.min_long_edge} pixels on the longer side and ${policy.min_short_edge} on the shorter side.` : "For a clear photo, aim for at least 1,200 pixels on the longer side and 800 on the shorter side."} Large images are resized automatically.</p>
+      {file && <><p className="break-all text-sm">{file.name} · {(file.size / 1_000_000).toFixed(1)} MB</p>
+        {preview && !previewFailed ? <img src={preview} onError={() => setPreviewFailed(true)} alt="Selected photo preview" className="max-h-64 w-full rounded-xl bg-band object-contain" /> : <p className="text-sm text-muted">This browser cannot preview this format. Upload it to view the converted photo.</p>}
+        <div className="flex flex-wrap gap-2"><Button disabled={!writable} onClick={upload}>{busy ? "Uploading…" : "Upload photo"}</Button><Button variant="quiet" disabled={busy} onClick={() => { setFile(null); if (input.current) input.current.value = ""; }}>Cancel</Button></div></>}
+    </div>}
+    {car.photos.length >= policy.max_count && <p className="text-sm text-muted">You have reached the five-photo limit. Delete a photo to add another.</p>}
+    <FormError message={error} />
+    {uncertain && <div className="grid gap-2"><p className="text-sm text-muted">Check the latest photos before trying another change; your previous request may have completed.</p><Button variant="secondary" disabled={busy} onClick={() => void refreshPhotos()}>Load latest photos</Button></div>}
+    {busy && <p role="status" className="text-sm text-muted">Updating photos…</p>}
+    {message && <p role="status" className="text-sm text-success">{message}</p>}
+    {car.photos.length === 0 ? <p className="rounded-xl bg-band p-5 text-sm text-muted">No photos yet.</p> :
       <ul className="grid gap-4 sm:grid-cols-2">
         {car.photos.map((photo, index) => <li key={photo.id} className="grid content-start gap-3 rounded-xl border border-border p-3">
           <a href={photo.url.replace(/\/$/, "")} target="_blank" rel="noopener" className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label={`Open photo ${index + 1} full size`}>
@@ -99,18 +110,5 @@ export function VehiclePhotos({ car, policy, disabled, onChange, onAuthError, on
         </li>)}
       </ul>}
     {car.status === "approved" && car.photos.length <= policy.min_count && <p className="text-sm text-muted">Upload a replacement before deleting a required photo.</p>}
-    {car.status !== "suspended" && car.photos.length < policy.max_count && <div className="grid gap-3 rounded-xl border border-border p-4">
-      <label htmlFor="car-photo-upload" className="font-medium">Choose a photo</label>
-      <input ref={input} id="car-photo-upload" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled={!writable} onChange={(event) => choose(event.target.files?.[0])} className="block w-full min-w-0 rounded-lg text-sm file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-describedby="photo-quality" />
-      <p id="photo-quality" className="text-sm text-muted">{policy.min_long_edge > 0 ? `Minimum ${policy.min_long_edge} pixels on the longer side and ${policy.min_short_edge} on the shorter side.` : "For a clear photo, aim for at least 1,200 pixels on the longer side and 800 on the shorter side."} Large images are resized automatically.</p>
-      {file && <><p className="break-all text-sm">{file.name} · {(file.size / 1_000_000).toFixed(1)} MB</p>
-        {preview && !previewFailed ? <img src={preview} onError={() => setPreviewFailed(true)} alt="Selected photo preview" className="max-h-64 w-full rounded-xl bg-band object-contain" /> : <p className="text-sm text-muted">This browser cannot preview this format. Upload it to view the converted photo.</p>}
-        <div className="flex flex-wrap gap-2"><Button disabled={!writable} onClick={upload}>{busy ? "Uploading…" : "Upload photo"}</Button><Button variant="quiet" disabled={busy} onClick={() => { setFile(null); if (input.current) input.current.value = ""; }}>Cancel</Button></div></>}
-    </div>}
-    {car.photos.length >= policy.max_count && <p className="text-sm text-muted">You have reached the five-photo limit. Delete a photo to add another.</p>}
-    <FormError message={error} />
-    {uncertain && <div className="grid gap-2"><p className="text-sm text-muted">Check the latest photos before trying another change; your previous request may have completed.</p><Button variant="secondary" disabled={busy} onClick={() => void refreshPhotos()}>Load latest photos</Button></div>}
-    {busy && <p role="status" className="text-sm text-muted">Updating photos…</p>}
-    {message && <p role="status" className="text-sm text-success">{message}</p>}
   </section>;
 }

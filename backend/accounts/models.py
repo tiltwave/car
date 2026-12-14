@@ -42,8 +42,6 @@ class Account(models.Model):
             reasons.append("account_inactive")
         if not self.email_verified:
             reasons.append("email_unverified")
-        if not self.phone_number:
-            reasons.append("phone_required")
         return {"eligible": not reasons, "reasons": reasons}
 
 

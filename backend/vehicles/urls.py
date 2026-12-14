@@ -1,8 +1,19 @@
 from django.urls import path
 
-from . import availability_views, photo_views, views
+from . import availability_views, discovery_views, photo_views, views
 
 urlpatterns = [
+    path(
+        "<uuid:listing_id>/rental-summary/",
+        discovery_views.RentalSummaryView.as_view(),
+        name="vehicle-rental-summary",
+    ),
+    path("search/", discovery_views.SearchView.as_view(), name="vehicle-search"),
+    path(
+        "search/options/",
+        discovery_views.SearchOptionsView.as_view(),
+        name="vehicle-search-options",
+    ),
     path(
         "mine/<uuid:listing_id>/availability/",
         availability_views.OwnerAvailabilityView.as_view(),

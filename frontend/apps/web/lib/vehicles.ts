@@ -25,6 +25,7 @@ export function listingExplanation(car: Vehicle): string {
   if (car.status === "pending") return "Your listing is hidden from renters while an administrator reviews it.";
   if (car.photos && car.photos.length < car.required_photo_count) return `Your listing is hidden until you add at least ${car.required_photo_count} photo(s). Its approval is preserved.`;
   if (car.is_paused) return "Your listing is approved but paused. Resume it to make it visible to renters.";
+  if (car.publication && !car.publication.is_public) return "Your listing is approved but hidden from renters. Check the outstanding requirements below.";
   return "Your listing is approved and visible to renters. Editing it will require another review.";
 }
 

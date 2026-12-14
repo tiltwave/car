@@ -1,4 +1,4 @@
-import type { Vehicle, VehicleInput, VehicleOptions } from "@carsharing/api-client/vehicles";
+import type { SearchOptions, Vehicle, VehicleInput, VehicleOptions } from "@carsharing/api-client/vehicles";
 
 export type VehicleFormValues = {
   make: string; model: string; model_year: string; category: string; condition: string;
@@ -13,6 +13,16 @@ export const cityOptions = ["Addis Ababa"];
 
 export function selectedCity(city: string): string {
   return cityOptions.includes(city) ? city : "";
+}
+
+// Use the same active records as renter search. Keep an existing text value
+// explicitly selectable for this car only; never guess or replace its location.
+export function neighborhoodChoices(neighborhoods: SearchOptions["neighborhoods"], saved = "") {
+  const choices = neighborhoods.map(({ name }) => ({ value: name, label: name }));
+  if (saved && !choices.some(choice => choice.value === saved)) {
+    choices.unshift({ value: saved, label: `${saved} (current saved location)` });
+  }
+  return choices;
 }
 export const stepFields = [
   ["make", "model", "model_year", "category", "condition", "seats", "transmission", "fuel_type"],

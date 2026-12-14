@@ -4,17 +4,13 @@ const nextConfig: NextConfig = {
   experimental: { proxyClientMaxBodySize: "12mb" },
   transpilePackages: ["@carsharing/design", "@carsharing/api-client"],
   poweredByHeader: false,
-  // Temporary until the customer home page is implemented.
-  async redirects() {
-    return [{ source: "/", destination: "/sign-in", permanent: false }];
-  },
   async rewrites() {
     const backend = process.env.BACKEND_ORIGIN || "http://127.0.0.1:8000";
     const url = new URL(backend);
     if (!["http:", "https:"].includes(url.protocol) || url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
       throw new Error("BACKEND_ORIGIN must be an HTTP(S) origin without a path or credentials.");
     }
-    return ["accounts", "vehicles"].map((namespace) => ({
+    return ["accounts", "vehicles", "reservations"].map((namespace) => ({
       source: `/api/v1/${namespace}/:path*`, destination: `${url.origin}/api/v1/${namespace}/:path*/`,
     }));
   },

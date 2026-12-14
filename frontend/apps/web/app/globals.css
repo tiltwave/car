@@ -20,6 +20,10 @@
   --color-success-surface: var(--ui-success-surface);
   --color-error: var(--ui-error);
   --color-error-surface: var(--ui-error-surface);
+  --color-warning: var(--ui-warning);
+  --color-warning-surface: var(--ui-warning-surface);
+  --color-info: var(--ui-info);
+  --color-info-surface: var(--ui-info-surface);
   --radius-card: var(--ui-radius-card);
 }
 
@@ -73,6 +77,38 @@
   }
   .text-field::placeholder { color: var(--ui-muted); opacity: 1; }
   .text-field[aria-invalid="true"] { border-color: var(--ui-error); }
+  /* Results only: preserve the landing form and native date/time pickers. */
+  .search-results-form { container-type: inline-size; }
+  .search-results-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .search-results-dates fieldset > div {
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+    gap: 8px;
+  }
+  .search-results-dates .text-field {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 1rem;
+  }
+  .search-results-dates input[type="time"]::-webkit-calendar-picker-indicator {
+    margin-left: 0;
+    padding: 0;
+  }
+  @container (max-width: 620px) {
+    .search-results-dates { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 280px) {
+    .search-results-dates fieldset > div { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 1280px) {
+    .search-results-form { grid-template-columns: minmax(10rem, 1fr) minmax(38rem, 2fr) auto; align-items: end; }
+    .search-results-dates { grid-column: 2; grid-row: 1; }
+    .search-results-note { grid-column: 1 / -1; grid-row: 2; }
+    .search-results-submit { grid-column: 3; grid-row: 1; }
+  }
   .theme-option { border: 2px solid var(--ui-border); }
   .theme-option:has(input:checked) { border-color: var(--ui-primary); }
   .theme-option:has(input:focus-visible) { outline: 3px solid var(--ui-focus); outline-offset: 4px; }

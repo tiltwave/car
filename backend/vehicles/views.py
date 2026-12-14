@@ -34,7 +34,9 @@ class VehicleView(AccountAPIView):
         return Response(OwnerListingSerializer(listing).data, status=status)
 
     def collection_response(self, queryset):
-        page = self.paginate_queryset(queryset.select_related("owner").prefetch_related("photos"))
+        page = self.paginate_queryset(
+            queryset.select_related("owner__user").prefetch_related("photos")
+        )
         return self.get_paginated_response(self.get_serializer(page, many=True).data)
 
 

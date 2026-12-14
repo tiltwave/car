@@ -9,7 +9,11 @@ from django.urls import path, reverse
 from django.utils.html import format_html, format_html_join
 from rest_framework.exceptions import APIException
 
-from . import photo_services, services
+from . import (
+    discovery_admin,  # noqa: F401 — register discovery administration
+    photo_services,
+    services,
+)
 from .models import AvailabilityPolicy, ListingEvent, SuggestedRate, VehicleListing, VehiclePhoto
 from .photo_views import photo_response
 

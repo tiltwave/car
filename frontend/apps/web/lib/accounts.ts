@@ -1,6 +1,7 @@
 import { ApiError, createAccountApi, type Transport } from "@carsharing/api-client";
+import { notifySession } from "./site-navigation.ts";
 
-export function createWebTransport(fetcher: typeof fetch = fetch, namespace: "accounts" | "vehicles" = "accounts"): Transport {
+export function createWebTransport(fetcher: typeof fetch = fetch, namespace: "accounts" | "vehicles" | "reservations" = "accounts", sessionNotice = notifySession): Transport {
   async function json<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
@@ -12,21 +13,26 @@ export function createWebTransport(fetcher: typeof fetch = fetch, namespace: "ac
       throw new Error("Cannot reach Car Sharing. Check your connection and try again.");
     }
     const data: unknown = await response.json().catch(() => null);
-    if (!response.ok) throw new ApiError(response.status, data);
+    if (!response.ok) {
+      if (response.status === 401) sessionNotice("invalid");
+      throw new ApiError(response.status, data);
+    }
     if (!data) throw new Error("The service returned an unexpected response. Please try again.");
     return data as T;
   }
-  return async <T>(path: string, method: "GET" | "POST" | "PATCH", body?: unknown): Promise<T> => {
+  return async <T>(path: string, method: Parameters<Transport>[1], body?: unknown): Promise<T> => {
     const url = `/api/v1/${namespace}/${path}`;
     if (method === "GET") return json<T>(url);
     // Fetch afresh before each write: login rotates CSRF and another tab can rotate it too.
     // Do not retry writes automatically; a lost response may already have consumed a code.
     const { csrf_token } = await json<{ csrf_token: string }>("/api/v1/accounts/csrf/");
-    return json<T>(url, {
+    const result = await json<T>(url, {
       method,
       headers: body instanceof FormData ? { "X-CSRFToken": csrf_token } : { "Content-Type": "application/json", "X-CSRFToken": csrf_token },
       body: body instanceof FormData ? body : JSON.stringify(body ?? {}),
     });
+    if (namespace === "accounts" && ["login/", "logout/", "email/redeem/"].includes(path)) sessionNotice("changed");
+    return result;
   };
 }
 

@@ -9,9 +9,12 @@ import { Button, TextField } from "./ui";
 import { FormError } from "./auth-feedback";
 import { callingCodes } from "../lib/calling-codes";
 import { phoneInput } from "../lib/phone-input";
+import { withReservationReturn } from "../lib/auth-return";
+import { useReservationReturn } from "./auth-return";
 
 export function RegistrationForm() {
   const router = useRouter();
+  const { href } = useReservationReturn();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [country, setCountry] = useState("ET");
@@ -35,7 +38,7 @@ export function RegistrationForm() {
         ...(contact.value ? { phone_number: contact.value } : {}),
         ...(showWhatsapp ? { whatsapp_number: whatsapp ?? enteredPhone } : {}),
       });
-      router.push(`/verify-email#challenge_id=${encodeURIComponent(result.challenge_id)}`);
+      router.push(`${withReservationReturn("/verify-email")}#challenge_id=${encodeURIComponent(result.challenge_id)}`);
     } catch (failure) { setError(failure); }
     finally { setBusy(false); }
   }
@@ -47,7 +50,7 @@ export function RegistrationForm() {
       <details className="rounded-xl border border-border p-4" open={fields.phone_number || fields.whatsapp_number ? true : undefined}>
         <summary className="cursor-pointer text-sm font-medium">Add a phone number <span className="font-normal text-muted">(optional)</span></summary>
         <div className="mt-4 grid gap-4">
-          <p className="text-sm text-muted">Not needed to join. A phone number is required before renting.</p>
+          <p className="text-sm text-muted">Recommended for arranging pickup, but you can reserve with your verified email.</p>
           <div className="grid gap-2">
             <label htmlFor="calling-code" className="text-sm font-medium">Country code</label>
             <select id="calling-code" className="text-field" autoComplete="tel-country-code" value={country} onChange={(e) => setCountry(e.target.value)}>
@@ -61,6 +64,6 @@ export function RegistrationForm() {
       <Button type="submit" disabled={busy} className="w-full">{busy ? "Continuing…" : "Continue"}</Button>
     </fieldset>
     <p className="text-center text-sm text-muted">We’ll send an email to confirm it’s you. No password needed yet.</p>
-    <p className="border-t border-border pt-5 text-center text-sm">Already have an account? <Link href="/sign-in" className="text-link underline underline-offset-4">Sign in</Link></p>
+    <p className="border-t border-border pt-5 text-center text-sm">Already have an account? <Link href={href("/sign-in")} className="text-link underline underline-offset-4">Sign in</Link></p>
   </form>;
 }
